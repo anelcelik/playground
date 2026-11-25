@@ -2299,6 +2299,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing couldn’t be opened. Check your internet connection and try again.'**
   String get shareFailed;
+
+  /// No description provided for @backupSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get backupSave;
+
+  /// No description provided for @backupSaveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Log, plans, names and settings in one file'**
+  String get backupSaveSub;
+
+  /// No description provided for @backupSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be made.'**
+  String get backupSaveFailed;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a backup file to this iPhone'**
+  String get backupRestoreSub;
+
+  /// No description provided for @backupRestoreQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get backupRestoreQuestion;
+
+  /// No description provided for @backupRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {date}\nLog entries: {entries}\nPlans: {plans}\n\nThey are added to what is already on this iPhone. Nothing here is deleted; where an entry is in both, the newer version stays.'**
+  String backupRestoreBody(String date, int entries, int plans);
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get backupRestored;
+
+  /// No description provided for @backupRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be restored.'**
+  String get backupRestoreFailed;
+
+  /// No description provided for @backupNotValid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Playground Tracker backup.'**
+  String get backupNotValid;
+
+  /// No description provided for @backupTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version of Playground Tracker. Update the app, then try again.'**
+  String get backupTooNew;
+
+  /// No description provided for @onbRestoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get onbRestoreBackup;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,14 @@
+{
+  "name": "playground-tracker-cloudkit",
+  "private": true,
+  "description": "Uploads schema.ckdb to the iCloud container (Apple's CKTool JS, runs on Linux)",
+  "type": "module",
+  "scripts": {
+    "check": "node upload-schema.mjs check",
+    "upload": "node upload-schema.mjs upload"
+  },
+  "dependencies": {
+    "@apple/cktool.database": "1.3.2",
+    "@apple/cktool.target.nodejs": "1.3.2"
+  }
+}

@@ -365,5 +365,18 @@
   "outdoorActivitySub": "Kad je urađeno, računa se kao vrijeme napolju. Isključi za stvari kao što su časovi klavira.",
   "goalToGo": "Još {time}",
   "shareNeedsICloud": "Prijavi se na iCloud u Postavkama iPhonea da bi dijelio dnevnik.",
-  "shareFailed": "Dijeljenje se nije moglo otvoriti. Provjeri internet vezu i pokušaj ponovo."
+  "shareFailed": "Dijeljenje se nije moglo otvoriti. Provjeri internet vezu i pokušaj ponovo.",
+  "backupSave": "Sačuvaj sigurnosnu kopiju",
+  "backupSaveSub": "Dnevnik, planovi, imena i postavke u jednoj datoteci",
+  "backupSaveFailed": "Sigurnosna kopija nije napravljena.",
+  "backupRestore": "Vrati iz sigurnosne kopije",
+  "backupRestoreSub": "Dodaje datoteku kopije na ovaj iPhone",
+  "backupRestoreQuestion": "Vratiti ovu kopiju?",
+  "backupRestoreBody": "Sačuvano: {date}\nUnosi u dnevniku: {entries}\nPlanovi: {plans}\n\nDodaju se onome što je već na ovom iPhoneu. Ovdje se ništa ne briše; gdje je isti unos u oba, ostaje novija verzija.",
+  "backupRestoreAction": "Vrati",
+  "backupRestored": "Kopija je vraćena",
+  "backupRestoreFailed": "Kopija nije mogla biti vraćena.",
+  "backupNotValid": "Ova datoteka nije sigurnosna kopija Playground Trackera.",
+  "backupTooNew": "Ova kopija je iz novije verzije Playground Trackera. Ažuriraj aplikaciju pa pokušaj ponovo.",
+  "onbRestoreBackup": "Vrati iz sigurnosne kopije"
 }

@@ -1286,4 +1286,48 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get shareFailed =>
       'Sdílení se nepodařilo otevřít. Zkontrolujte připojení k internetu a zkuste to znovu.';
+
+  @override
+  String get backupSave => 'Uložit zálohu';
+
+  @override
+  String get backupSaveSub =>
+      'Záznamy, plány, jména a nastavení v jednom souboru';
+
+  @override
+  String get backupSaveFailed => 'Zálohu se nepodařilo vytvořit.';
+
+  @override
+  String get backupRestore => 'Obnovit ze zálohy';
+
+  @override
+  String get backupRestoreSub => 'Přidá soubor zálohy do tohoto iPhonu';
+
+  @override
+  String get backupRestoreQuestion => 'Obnovit tuto zálohu?';
+
+  @override
+  String backupRestoreBody(String date, int entries, int plans) {
+    return 'Uloženo: $date\nZáznamy: $entries\nPlány: $plans\n\nPřidají se k tomu, co už je v tomto iPhonu. Nic se tu nesmaže; kde je stejný záznam v obou, zůstane novější verze.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Obnovit';
+
+  @override
+  String get backupRestored => 'Záloha byla obnovena';
+
+  @override
+  String get backupRestoreFailed => 'Zálohu se nepodařilo obnovit.';
+
+  @override
+  String get backupNotValid =>
+      'Tento soubor není záloha aplikace Playground Tracker.';
+
+  @override
+  String get backupTooNew =>
+      'Tato záloha pochází z novější verze aplikace Playground Tracker. Aktualizujte aplikaci a zkuste to znovu.';
+
+  @override
+  String get onbRestoreBackup => 'Obnovit ze zálohy';
 }

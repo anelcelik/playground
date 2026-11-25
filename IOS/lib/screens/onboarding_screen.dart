@@ -7,6 +7,7 @@ import '../notifications/notification_service.dart';
 import '../settings/app_settings.dart';
 import '../sync/sync_service.dart';
 import '../theme.dart';
+import '../widgets/backup_actions.dart';
 import '../widgets/modernist.dart';
 import 'custom_theme_screen.dart';
 import 'recurring_activity_form.dart';
@@ -218,6 +219,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Text(
               context.l10n.onbWelcomeNote,
               style: AppType.bodySm.copyWith(color: c.txt)),
+        ),
+        const SizedBox(height: 10),
+        // Moving from another iPhone or another copy of the app: the names,
+        // log and plans come from the file, so the steps can be skipped.
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => restoreBackup(context),
+            icon: const Icon(Icons.restore, size: 18),
+            label: Text(context.l10n.onbRestoreBackup),
+          ),
         ),
       ]);
 

@@ -668,5 +668,31 @@
     }
   },
   "shareNeedsICloud": "Sign in to iCloud in the iPhone’s Settings app to share your log.",
-  "shareFailed": "Sharing couldn’t be opened. Check your internet connection and try again."
+  "shareFailed": "Sharing couldn’t be opened. Check your internet connection and try again.",
+  "backupSave": "Save a backup",
+  "backupSaveSub": "Log, plans, names and settings in one file",
+  "backupSaveFailed": "The backup could not be made.",
+  "backupRestore": "Restore from a backup",
+  "backupRestoreSub": "Adds a backup file to this iPhone",
+  "backupRestoreQuestion": "Restore this backup?",
+  "backupRestoreBody": "Saved: {date}\nLog entries: {entries}\nPlans: {plans}\n\nThey are added to what is already on this iPhone. Nothing here is deleted; where an entry is in both, the newer version stays.",
+  "@backupRestoreBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "int"
+      },
+      "plans": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreAction": "Restore",
+  "backupRestored": "Backup restored",
+  "backupRestoreFailed": "The backup could not be restored.",
+  "backupNotValid": "This file is not a Playground Tracker backup.",
+  "backupTooNew": "This backup comes from a newer version of Playground Tracker. Update the app, then try again.",
+  "onbRestoreBackup": "Restore from a backup"
 }

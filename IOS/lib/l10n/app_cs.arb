@@ -365,5 +365,18 @@
   "outdoorActivitySub": "Splněno se počítá jako čas venku. Vypněte u věcí jako hodiny klavíru.",
   "goalToGo": "Zbývá {time}",
   "shareNeedsICloud": "Chcete-li záznamy sdílet, přihlaste se k iCloudu v Nastavení iPhonu.",
-  "shareFailed": "Sdílení se nepodařilo otevřít. Zkontrolujte připojení k internetu a zkuste to znovu."
+  "shareFailed": "Sdílení se nepodařilo otevřít. Zkontrolujte připojení k internetu a zkuste to znovu.",
+  "backupSave": "Uložit zálohu",
+  "backupSaveSub": "Záznamy, plány, jména a nastavení v jednom souboru",
+  "backupSaveFailed": "Zálohu se nepodařilo vytvořit.",
+  "backupRestore": "Obnovit ze zálohy",
+  "backupRestoreSub": "Přidá soubor zálohy do tohoto iPhonu",
+  "backupRestoreQuestion": "Obnovit tuto zálohu?",
+  "backupRestoreBody": "Uloženo: {date}\nZáznamy: {entries}\nPlány: {plans}\n\nPřidají se k tomu, co už je v tomto iPhonu. Nic se tu nesmaže; kde je stejný záznam v obou, zůstane novější verze.",
+  "backupRestoreAction": "Obnovit",
+  "backupRestored": "Záloha byla obnovena",
+  "backupRestoreFailed": "Zálohu se nepodařilo obnovit.",
+  "backupNotValid": "Tento soubor není záloha aplikace Playground Tracker.",
+  "backupTooNew": "Tato záloha pochází z novější verze aplikace Playground Tracker. Aktualizujte aplikaci a zkuste to znovu.",
+  "onbRestoreBackup": "Obnovit ze zálohy"
 }

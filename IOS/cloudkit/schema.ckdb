@@ -1,0 +1,104 @@
+// iCloud schema for container iCloud.com.playground.tracker.
+//
+// TestFlight and App Store builds talk to the *production* environment,
+// where CloudKit never creates record types on its own: every type the app
+// saves must already be deployed there. Upload this file to Development
+// with upload-schema.mjs, then press "Deploy Schema Changes" in CloudKit
+// Console (see README.md next to this file).
+//
+// Keep in step with ios/Runner/CloudKitPlugin.swift (PlaygroundEntry,
+// FamilyConfig) and lib/sync/sync_service.dart + DatabaseHelper
+// getDirtyPlans / getDirtyPlanLogs (PlaygroundPlan, PlaygroundPlanLog).
+// Fields can be added later; removing one that is in production is refused.
+//
+// All records live in the private zone "PlaygroundZone" (shared with the
+// family through a zone-wide CKShare), so no GRANTs or indexes are needed
+// for the app. "___recordID" QUERYABLE only lets CloudKit Console list the
+// records when something needs checking.
+
+DEFINE SCHEMA
+
+    RECORD TYPE Users (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE,
+        roles           LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
+
+    // One visit, "nobody went" or vacation day. Record name entry_<uuid>.
+    RECORD TYPE PlaygroundEntry (
+        "___recordID"   REFERENCE QUERYABLE,
+        uuid            STRING,
+        date            STRING,
+        shift           STRING,
+        user            STRING,
+        vacation        INT64,
+        no_playground   INT64,
+        duration        STRING,
+        kids            STRING,
+        activities      STRING,
+        excuse          STRING,
+        start_time      STRING,
+        end_time        STRING,
+        created_at      STRING,
+        last_modified   INT64,
+        is_deleted      INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // The family's names and typed tags. One record: family_config.
+    RECORD TYPE FamilyConfig (
+        "___recordID"      REFERENCE QUERYABLE,
+        parents_json       STRING,
+        kids_json          STRING,
+        activity_tags_json STRING,
+        excuse_tags_json   STRING,
+        updated_at         INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // A plan (Football Mon/Wed). Record name plan_<id>. Each phone keeps
+    // its own reminder for it, so no notify_* fields here.
+    RECORD TYPE PlaygroundPlan (
+        "___recordID"   REFERENCE QUERYABLE,
+        id              STRING,
+        title           STRING,
+        kid_names       STRING,
+        repeat_days     STRING,
+        date_from       STRING,
+        date_to         STRING,
+        shift           STRING,
+        outdoor         INT64,
+        is_active       INT64,
+        created_at      STRING,
+        last_modified   INT64,
+        is_deleted      INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // How one day of a plan went (Done / Skip). Record name
+    // planlog_<planId>_<date>.
+    RECORD TYPE PlaygroundPlanLog (
+        "___recordID"   REFERENCE QUERYABLE,
+        id              STRING,
+        activity_id     STRING,
+        date            STRING,
+        status          STRING,
+        entry_uuid      STRING,
+        skip_reason     STRING,
+        last_modified   INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );

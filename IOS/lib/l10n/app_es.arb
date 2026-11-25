@@ -365,5 +365,18 @@
   "outdoorActivitySub": "Al marcarla como hecha cuenta como tiempo al aire libre. Desactívalo para cosas como clases de piano.",
   "goalToGo": "Faltan {time}",
   "shareNeedsICloud": "Inicia sesión en iCloud en los Ajustes del iPhone para compartir tu registro.",
-  "shareFailed": "No se pudo abrir la opción de compartir. Comprueba tu conexión a internet e inténtalo de nuevo."
+  "shareFailed": "No se pudo abrir la opción de compartir. Comprueba tu conexión a internet e inténtalo de nuevo.",
+  "backupSave": "Guardar una copia de seguridad",
+  "backupSaveSub": "Registro, planes, nombres y ajustes en un archivo",
+  "backupSaveFailed": "No se pudo crear la copia de seguridad.",
+  "backupRestore": "Restaurar una copia de seguridad",
+  "backupRestoreSub": "Añade un archivo de copia a este iPhone",
+  "backupRestoreQuestion": "¿Restaurar esta copia?",
+  "backupRestoreBody": "Guardada: {date}\nRegistros: {entries}\nPlanes: {plans}\n\nSe añaden a lo que ya hay en este iPhone. Aquí no se borra nada; si un registro está en los dos, se queda la versión más reciente.",
+  "backupRestoreAction": "Restaurar",
+  "backupRestored": "Copia restaurada",
+  "backupRestoreFailed": "No se pudo restaurar la copia.",
+  "backupNotValid": "Este archivo no es una copia de seguridad de Playground Tracker.",
+  "backupTooNew": "Esta copia es de una versión más reciente de Playground Tracker. Actualiza la app y vuelve a intentarlo.",
+  "onbRestoreBackup": "Restaurar una copia de seguridad"
 }

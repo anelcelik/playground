@@ -1270,4 +1270,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareFailed =>
       'Sharing couldn’t be opened. Check your internet connection and try again.';
+
+  @override
+  String get backupSave => 'Save a backup';
+
+  @override
+  String get backupSaveSub => 'Log, plans, names and settings in one file';
+
+  @override
+  String get backupSaveFailed => 'The backup could not be made.';
+
+  @override
+  String get backupRestore => 'Restore from a backup';
+
+  @override
+  String get backupRestoreSub => 'Adds a backup file to this iPhone';
+
+  @override
+  String get backupRestoreQuestion => 'Restore this backup?';
+
+  @override
+  String backupRestoreBody(String date, int entries, int plans) {
+    return 'Saved: $date\nLog entries: $entries\nPlans: $plans\n\nThey are added to what is already on this iPhone. Nothing here is deleted; where an entry is in both, the newer version stays.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupRestored => 'Backup restored';
+
+  @override
+  String get backupRestoreFailed => 'The backup could not be restored.';
+
+  @override
+  String get backupNotValid => 'This file is not a Playground Tracker backup.';
+
+  @override
+  String get backupTooNew =>
+      'This backup comes from a newer version of Playground Tracker. Update the app, then try again.';
+
+  @override
+  String get onbRestoreBackup => 'Restore from a backup';
 }

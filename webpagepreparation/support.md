@@ -73,6 +73,16 @@ Yes. **Settings > Export** makes a CSV file of every entry and opens the share
 sheet, so you can save it to Files or send it to yourself. It opens in Numbers
 and Excel.
 
+### How do I move my log to a new iPhone?
+
+If you use iCloud, sign in with the same Apple ID on the new iPhone and open
+the app: the log comes back by itself. Without iCloud, use a backup: on the old
+iPhone go to **Settings > Save a backup** and save the file to Files (or
+AirDrop it). On the new iPhone, tap **Restore from a backup** on the first
+screen, or later in **Settings**, and pick the file. The backup holds your
+visits, plans, names and settings. Restoring adds them to what is already
+there; nothing is deleted.
+
 ### I renamed someone. What happens to the old visits?
 
 They are renamed too. Change the name in **Settings > Parents and kids**; the

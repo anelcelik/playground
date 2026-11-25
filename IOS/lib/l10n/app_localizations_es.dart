@@ -1279,4 +1279,48 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get shareFailed =>
       'No se pudo abrir la opción de compartir. Comprueba tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get backupSave => 'Guardar una copia de seguridad';
+
+  @override
+  String get backupSaveSub =>
+      'Registro, planes, nombres y ajustes en un archivo';
+
+  @override
+  String get backupSaveFailed => 'No se pudo crear la copia de seguridad.';
+
+  @override
+  String get backupRestore => 'Restaurar una copia de seguridad';
+
+  @override
+  String get backupRestoreSub => 'Añade un archivo de copia a este iPhone';
+
+  @override
+  String get backupRestoreQuestion => '¿Restaurar esta copia?';
+
+  @override
+  String backupRestoreBody(String date, int entries, int plans) {
+    return 'Guardada: $date\nRegistros: $entries\nPlanes: $plans\n\nSe añaden a lo que ya hay en este iPhone. Aquí no se borra nada; si un registro está en los dos, se queda la versión más reciente.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Restaurar';
+
+  @override
+  String get backupRestored => 'Copia restaurada';
+
+  @override
+  String get backupRestoreFailed => 'No se pudo restaurar la copia.';
+
+  @override
+  String get backupNotValid =>
+      'Este archivo no es una copia de seguridad de Playground Tracker.';
+
+  @override
+  String get backupTooNew =>
+      'Esta copia es de una versión más reciente de Playground Tracker. Actualiza la app y vuelve a intentarlo.';
+
+  @override
+  String get onbRestoreBackup => 'Restaurar una copia de seguridad';
 }

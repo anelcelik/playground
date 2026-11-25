@@ -5,6 +5,7 @@ import '../services/data_reset.dart';
 import '../services/export_service.dart';
 import '../sync/sync_service.dart';
 import '../theme.dart';
+import '../widgets/backup_actions.dart';
 import '../widgets/modernist.dart';
 import 'setup_screen.dart';
 import 'invite_family_screen.dart';
@@ -16,7 +17,7 @@ import '../l10n/l10n.dart';
 import '../settings/app_settings.dart';
 
 /// The fourth tab: the family, how the app looks and behaves, and the data
-/// (export, delete everything). Recap is on Today, the Log on History.
+/// (export, backup, delete everything). Recap is on Today, the Log on History.
 class SettingsScreen extends StatelessWidget {
   final Family family;
   final VoidCallback onFamilyChanged;
@@ -108,6 +109,16 @@ class SettingsScreen extends StatelessWidget {
               messenger.showSnackBar(toast(failed));
             }
           },
+        ),
+        _Row(
+          label: context.l10n.backupSave,
+          value: context.l10n.backupSaveSub,
+          onTap: () => saveBackup(context),
+        ),
+        _Row(
+          label: context.l10n.backupRestore,
+          value: context.l10n.backupRestoreSub,
+          onTap: () => restoreBackup(context),
         ),
         _Row(
           label: context.l10n.deleteAllData,

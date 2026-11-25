@@ -1284,4 +1284,48 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get shareFailed =>
       'Dijeljenje se nije moglo otvoriti. Provjeri internet vezu i pokušaj ponovo.';
+
+  @override
+  String get backupSave => 'Sačuvaj sigurnosnu kopiju';
+
+  @override
+  String get backupSaveSub =>
+      'Dnevnik, planovi, imena i postavke u jednoj datoteci';
+
+  @override
+  String get backupSaveFailed => 'Sigurnosna kopija nije napravljena.';
+
+  @override
+  String get backupRestore => 'Vrati iz sigurnosne kopije';
+
+  @override
+  String get backupRestoreSub => 'Dodaje datoteku kopije na ovaj iPhone';
+
+  @override
+  String get backupRestoreQuestion => 'Vratiti ovu kopiju?';
+
+  @override
+  String backupRestoreBody(String date, int entries, int plans) {
+    return 'Sačuvano: $date\nUnosi u dnevniku: $entries\nPlanovi: $plans\n\nDodaju se onome što je već na ovom iPhoneu. Ovdje se ništa ne briše; gdje je isti unos u oba, ostaje novija verzija.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Vrati';
+
+  @override
+  String get backupRestored => 'Kopija je vraćena';
+
+  @override
+  String get backupRestoreFailed => 'Kopija nije mogla biti vraćena.';
+
+  @override
+  String get backupNotValid =>
+      'Ova datoteka nije sigurnosna kopija Playground Trackera.';
+
+  @override
+  String get backupTooNew =>
+      'Ova kopija je iz novije verzije Playground Trackera. Ažuriraj aplikaciju pa pokušaj ponovo.';
+
+  @override
+  String get onbRestoreBackup => 'Vrati iz sigurnosne kopije';
 }

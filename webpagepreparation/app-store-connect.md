@@ -98,3 +98,8 @@ shows a message asking to sign in.
 
 Notifications are only requested when a reminder is switched on (Settings >
 Reminders, or the reminder switch in a plan).
+
+Settings > Save a backup writes one JSON file and opens the share sheet;
+Restore from a backup (also on the first onboarding screen) opens the Files
+picker and adds the chosen backup to the log. Both only touch files the user
+picks.

@@ -3,6 +3,7 @@ import EventKit
 import EventKitUI
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -204,40 +205,98 @@ final class CalendarBridge: NSObject, EKEventEditViewDelegate {
   }
 }
 
-// Settings › Export (lib/services/export_service.dart): hands a file the app
-// wrote to iOS's share sheet (Save to Files, Mail, AirDrop).
+// Settings › Export and Save a backup (lib/services/export_service.dart,
+// backup_service.dart): hands a file the app wrote to iOS's share sheet
+// (Save to Files, Mail, AirDrop). Also opens the Files picker for a restore.
 enum ShareBridge {
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "com.playground.tracker/share", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "shareFile",
-            let args = call.arguments as? [String: Any],
-            let path = args["path"] as? String else {
+      switch call.method {
+      case "shareFile":
+        guard let args = call.arguments as? [String: Any],
+              let path = args["path"] as? String else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        shareFile(path, result: result)
+      case "pickFile":
+        BackupFilePicker.shared.pick(result: result)
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      let window = UIApplication.shared.connectedScenes
-        .compactMap { $0 as? UIWindowScene }
-        .flatMap { $0.windows }
-        .first { $0.isKeyWindow }
-      var top = window?.rootViewController
-      while let presented = top?.presentedViewController {
-        top = presented
-      }
-      guard let presenter = top else {
-        result(FlutterError(code: "NO_VC", message: "Nothing to present from", details: nil))
-        return
-      }
-      let sheet = UIActivityViewController(
-        activityItems: [URL(fileURLWithPath: path)], applicationActivities: nil)
-      // iPhone only, but an iPad running the iPhone app still wants an anchor.
-      sheet.popoverPresentationController?.sourceView = presenter.view
-      sheet.popoverPresentationController?.sourceRect = CGRect(
-        x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
-      presenter.present(sheet, animated: true)
-      result(nil)
     }
+  }
+
+  /// The screen on top, to present a sheet from.
+  static func topViewController() -> UIViewController? {
+    let window = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }
+    var top = window?.rootViewController
+    while let presented = top?.presentedViewController {
+      top = presented
+    }
+    return top
+  }
+
+  private static func shareFile(_ path: String, result: @escaping FlutterResult) {
+    guard let presenter = topViewController() else {
+      result(FlutterError(code: "NO_VC", message: "Nothing to present from", details: nil))
+      return
+    }
+    let sheet = UIActivityViewController(
+      activityItems: [URL(fileURLWithPath: path)], applicationActivities: nil)
+    // iPhone only, but an iPad running the iPhone app still wants an anchor.
+    sheet.popoverPresentationController?.sourceView = presenter.view
+    sheet.popoverPresentationController?.sourceRect = CGRect(
+      x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
+    presenter.present(sheet, animated: true)
+    result(nil)
+  }
+}
+
+// "Restore from a backup" (lib/services/backup_service.dart): the Files
+// picker for one file. asCopy puts a copy inside the app, so Dart can read
+// it without security-scoped access; its path goes back, or nil on cancel.
+// Any file can be picked (Mail or a cloud drive may have renamed it); Dart
+// says so when it isn't a backup.
+final class BackupFilePicker: NSObject, UIDocumentPickerDelegate {
+  static let shared = BackupFilePicker()
+  private var pending: FlutterResult?
+
+  func pick(result: @escaping FlutterResult) {
+    guard pending == nil else {
+      result(FlutterError(code: "BUSY", message: "The file picker is already open", details: nil))
+      return
+    }
+    guard let presenter = ShareBridge.topViewController() else {
+      result(FlutterError(code: "NO_VC", message: "Nothing to present from", details: nil))
+      return
+    }
+    let picker = UIDocumentPickerViewController(
+      forOpeningContentTypes: [.json, .data], asCopy: true)
+    picker.delegate = self
+    picker.allowsMultipleSelection = false
+    pending = result
+    presenter.present(picker, animated: true)
+  }
+
+  func documentPicker(
+    _ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]
+  ) {
+    finish(urls.first?.path)
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    finish(nil)
+  }
+
+  private func finish(_ path: String?) {
+    pending?(path)
+    pending = nil
   }
 }
 

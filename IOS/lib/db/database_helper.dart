@@ -643,24 +643,23 @@ class DatabaseHelper {
     final db = await database;
     final rows = await db.query('recurring_activities',
         where: 'needs_push = 1', orderBy: 'last_modified');
-    return [
-      for (final r in rows)
-        {
-          'id': r['id'] as String,
-          'title': r['title'] as String,
-          'kid_names': r['kid_names'] as String? ?? '[]',
-          'repeat_days': r['repeat_days'] as String? ?? '[]',
-          'date_from': r['date_from'] as String? ?? '',
-          'date_to': r['date_to'] as String? ?? '',
-          'shift': r['shift'] as String? ?? 'morning',
-          'outdoor': r['outdoor'] as int? ?? 1,
-          'is_active': r['is_active'] as int? ?? 1,
-          'created_at': r['created_at']?.toString() ?? '',
-          'last_modified': r['last_modified'] as int? ?? 0,
-          'is_deleted': r['is_deleted'] as int? ?? 0,
-        },
-    ];
+    return rows.map(_planFields).toList();
   }
+
+  static Map<String, Object> _planFields(Map<String, Object?> r) => {
+        'id': r['id'] as String,
+        'title': r['title'] as String,
+        'kid_names': r['kid_names'] as String? ?? '[]',
+        'repeat_days': r['repeat_days'] as String? ?? '[]',
+        'date_from': r['date_from'] as String? ?? '',
+        'date_to': r['date_to'] as String? ?? '',
+        'shift': r['shift'] as String? ?? 'morning',
+        'outdoor': r['outdoor'] as int? ?? 1,
+        'is_active': r['is_active'] as int? ?? 1,
+        'created_at': r['created_at']?.toString() ?? '',
+        'last_modified': r['last_modified'] as int? ?? 0,
+        'is_deleted': r['is_deleted'] as int? ?? 0,
+      };
 
   /// Done and Skip days changed since their last push.
   Future<List<Map<String, Object>>> getDirtyPlanLogs() async {
@@ -668,19 +667,18 @@ class DatabaseHelper {
     final rows = await db.query('recurring_activity_logs',
         where: "needs_push = 1 AND status != 'missed'",
         orderBy: 'last_modified');
-    return [
-      for (final r in rows)
-        {
-          'id': r['id'] as String,
-          'activity_id': r['activity_id'] as String,
-          'date': r['date'] as String,
-          'status': r['status'] as String,
-          'entry_uuid': r['entry_uuid'] as String? ?? '',
-          'skip_reason': r['skip_reason'] as String? ?? '',
-          'last_modified': r['last_modified'] as int? ?? 0,
-        },
-    ];
+    return rows.map(_planLogFields).toList();
   }
+
+  static Map<String, Object> _planLogFields(Map<String, Object?> r) => {
+        'id': r['id'] as String,
+        'activity_id': r['activity_id'] as String,
+        'date': r['date'] as String,
+        'status': r['status'] as String,
+        'entry_uuid': r['entry_uuid'] as String? ?? '',
+        'skip_reason': r['skip_reason'] as String? ?? '',
+        'last_modified': r['last_modified'] as int? ?? 0,
+      };
 
   /// Clears the dirty flags after a push of what [getDirtyPlans] and
   /// [getDirtyPlanLogs] returned. Guarded by last_modified, so a change made
@@ -948,6 +946,102 @@ class DatabaseHelper {
     });
     if (changed) entriesVersion.value++;
     return changed;
+  }
+
+  // ── Backup (Settings › Your data) ─────────────────────────
+  // A backup is the family's whole log in the shape mergeFromJson reads
+  // from iCloud, so a restore merges like a sync does: what is already on
+  // the phone stays, and the newer copy of a visit or plan wins.
+
+  /// sync_meta keys that are the family's own choices (language, look,
+  /// goal, daily reminders, Today's sections) and travel with a backup.
+  /// The rest (iCloud zone, push flags, reminder id scheme) belongs to the
+  /// install that wrote it.
+  static bool isBackupSetting(String key) =>
+      key.startsWith('setting_') ||
+      key.startsWith('custom_') ||
+      key.startsWith('goal_') ||
+      key.startsWith('notif_outdoor_') ||
+      key.startsWith('notif_log_') ||
+      key == 'dashboard_layout';
+
+  /// Everything on this phone for a backup file: visits (deleted ones too,
+  /// so a delete isn't undone by an older copy elsewhere), plans with their
+  /// reminders, the Done / Skip days, names, tags and settings.
+  Future<Map<String, dynamic>> backupSnapshot() async {
+    final db = await database;
+    final entries = await db.query('entries', orderBy: 'date, id');
+    final plans = await db.query('recurring_activities', orderBy: 'id');
+    final logs = await db.query('recurring_activity_logs',
+        where: "status != 'missed'", orderBy: 'date, activity_id');
+    final meta = await db.query('sync_meta', orderBy: 'key');
+    return {
+      ...await exportConfig(),
+      'entries': [for (final r in entries) Entry.fromMap(r).toJsonMap()],
+      'plans': [
+        for (final r in plans)
+          {
+            ..._planFields(r),
+            'notify_enabled': r['notify_enabled'] as int? ?? 0,
+            'notify_hour': r['notify_hour'] as int?,
+            'notify_minute': r['notify_minute'] as int?,
+            'notify_message': r['notify_message'] as String?,
+          },
+      ],
+      'plan_logs': logs.map(_planLogFields).toList(),
+      'settings': {
+        for (final m in meta)
+          if (isBackupSetting(m['key'] as String))
+            m['key'] as String: m['value'] as String,
+      },
+    };
+  }
+
+  /// Adds a [backupSnapshot] to this phone. The backup's names win over the
+  /// ones here (whoever restores wants their family back), its settings
+  /// replace these, and each plan gets its reminder back. Everything is
+  /// then marked for iCloud, so a family log this phone shares gets it too.
+  Future<void> restoreBackup(Map<String, dynamic> backup) async {
+    // Strictly newer than the names here, even when they were saved this
+    // very millisecond: mergeFromJson only takes a newer family.
+    final localFamilyTs = int.tryParse(await getMeta('family_updated_at') ?? '') ?? 0;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await mergeFromJson({
+      ...backup,
+      'deleted_uuids': const <String>[],
+      'family_updated_at': now > localFamilyTs ? now : localFamilyTs + 1,
+    });
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final p
+          in (backup['plans'] as List? ?? []).cast<Map<String, dynamic>>()) {
+        final id = p['id'] as String? ?? '';
+        if (id.isEmpty) continue;
+        // Only a plan the merge kept as the backup's version: a newer one
+        // already on this phone keeps its own reminder.
+        await txn.update(
+          'recurring_activities',
+          {
+            'notify_enabled': p['notify_enabled'] as int? ?? 0,
+            'notify_hour': p['notify_hour'] as int?,
+            'notify_minute': p['notify_minute'] as int?,
+            'notify_message': p['notify_message'] as String?,
+          },
+          where: 'id = ? AND last_modified = ?',
+          whereArgs: [id, p['last_modified'] as int? ?? 0],
+        );
+      }
+      final settings =
+          (backup['settings'] as Map? ?? {}).cast<String, dynamic>();
+      for (final s in settings.entries) {
+        final value = s.value;
+        if (!isBackupSetting(s.key) || value is! String) continue;
+        await txn.insert('sync_meta', {'key': s.key, 'value': value},
+            conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+    await markAllForPush();
+    entriesVersion.value++;
   }
 
   // ── Entry update (for edit-after-confirm) ─────────────────
