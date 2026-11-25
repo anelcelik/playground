@@ -118,7 +118,8 @@ any time.
 
 ### Does it work on iPad?
 
-Playground Tracker is made for iPhone. There is no iPad version.
+Playground Tracker is made for iPhone, so there is no separate iPad version. It
+also runs on iPad as an iPhone app.
 
 ### Is there a subscription?
 
