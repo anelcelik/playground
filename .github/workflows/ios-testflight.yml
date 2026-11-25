@@ -56,8 +56,11 @@ jobs:
           CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
         run: |
           # --create makes the cert and profile on first run, then reuses them.
+          # --strict-match-identifier: the team also has xtool's
+          # XTL-<team>.<bundle id>, which a plain match would pick up too.
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
+            --strict-match-identifier \
             --create
           keychain initialize
           keychain add-certificates
