@@ -61,13 +61,13 @@ no mature themes. That should give the lowest rating.
 
 ## Copyright
 
-2026 {{YOUR_NAME}}
+2026 Anel Celikovic
 
 ## URLs
 
-- Privacy Policy URL: the privacy-policy page
-- Support URL: the support page
-- Marketing URL (optional): the home page
+- Privacy Policy URL: https://anelcelik.github.io/playground/privacy-policy
+- Support URL: https://anelcelik.github.io/playground/support
+- Marketing URL (optional): https://anelcelik.github.io/playground/
 
 ## App Privacy
 

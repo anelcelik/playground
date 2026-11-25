@@ -1,6 +1,6 @@
 # Playground Tracker Support
 
-Questions, problems or ideas: write to {{SUPPORT_EMAIL}}. Please include your
+Questions, problems or ideas: write to [info@celikovic.xyz](mailto:info@celikovic.xyz). Please include your
 iPhone model and iOS version if something isn't working.
 
 ## Frequently asked questions

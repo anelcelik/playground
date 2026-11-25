@@ -1,7 +1,10 @@
 # Web page preparation
 
-The text for the Playground Tracker website, one file per page. Text only: no
-styling, no layout. Build the pages from these whenever the site is made.
+The text for the Playground Tracker website, one file per page. Since
+2026-11-25 these are published with GitHub Pages (https://anelcelik.github.io/playground/) by
+`.github/workflows/pages.yml` on every push that changes this folder. Jekyll
+turns the Markdown into pages; `_config.yml` keeps README.md,
+app-store-connect.md and the screenshots off the site.
 
 ## Pages Apple needs
 
@@ -15,13 +18,15 @@ app-store-connect.md is not a web page: it holds the texts to paste into App
 Store Connect when the app is submitted (subtitle, description, keywords,
 review notes and so on).
 
-## Placeholders to fill in
+## Filled in (2026-11-25)
 
-- `{{SUPPORT_EMAIL}}`: the address people write to for help.
-- `{{APP_STORE_LINK}}`: the app's App Store link, known once the app is live.
-- `{{PRICE}}`: the price you pick in App Store Connect.
-- `{{YOUR_NAME}}`: your legal name. Individual developer accounts show it as
-  the seller on the App Store.
+- Support e-mail: info@celikovic.xyz
+- App Store link: https://apps.apple.com/app/id6839346089 (works once the app is live)
+- Price: US$0.99, paid once
+- Copyright name: Anel Celikovic
+
+Don't put double curly braces in these files: Jekyll would treat them as
+template code and print nothing.
 
 ## Keep the privacy policy in sync
 

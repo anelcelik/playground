@@ -6,7 +6,7 @@ Playground Tracker is a simple log for parents. Record who took the kids out,
 for how long and what they did, see how the week went at a glance, and share
 the log with your partner through iCloud.
 
-[Download on the App Store]({{APP_STORE_LINK}})
+[Download on the App Store](https://apps.apple.com/app/id6839346089)
 
 ## What it does
 
@@ -31,7 +31,7 @@ the log with your partner through iCloud.
 
 - No account to create.
 - No ads, no tracking, no analytics.
-- No subscription: you pay once ({{PRICE}}).
+- No subscription: you pay once (US$0.99, or the matching price in your country).
 - No servers of ours: your log stays on your iPhone and in your own iCloud.
 
 ## Requirements

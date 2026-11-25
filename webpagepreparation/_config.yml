@@ -1,0 +1,8 @@
+# GitHub Pages (Jekyll) settings for the Playground Tracker website.
+title: Playground Tracker
+description: Keep track of your family's playground time, together.
+theme: jekyll-theme-primer
+exclude:
+  - README.md
+  - app-store-connect.md
+  - screenshots
