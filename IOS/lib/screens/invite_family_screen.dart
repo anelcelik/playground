@@ -21,7 +21,8 @@ class InviteFamilyScreen extends StatefulWidget {
   State<InviteFamilyScreen> createState() => _InviteFamilyScreenState();
 }
 
-class _InviteFamilyScreenState extends State<InviteFamilyScreen> {
+class _InviteFamilyScreenState extends State<InviteFamilyScreen>
+    with WidgetsBindingObserver {
   List<Map<String, dynamic>> _participants = [];
   bool _loading = true;
 
@@ -29,10 +30,31 @@ class _InviteFamilyScreenState extends State<InviteFamilyScreen> {
   void initState() {
     super.initState();
     _load();
+    // Connected follows along: an invitation sent from the share sheet,
+    // accepted on the other phone, or someone removed.
+    SyncService.instance.shareVersion.addListener(_reloadInPlace);
+    SyncService.instance.dataVersion.addListener(_reloadInPlace);
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  @override
+  void dispose() {
+    SyncService.instance.shareVersion.removeListener(_reloadInPlace);
+    SyncService.instance.dataVersion.removeListener(_reloadInPlace);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back from Messages after sending the invitation, for example.
+    if (state == AppLifecycleState.resumed) _reloadInPlace();
+  }
+
+  void _reloadInPlace() => _load(inPlace: true);
+
+  Future<void> _load({bool inPlace = false}) async {
+    if (!inPlace) setState(() => _loading = true);
     final p = await SyncService.instance.getParticipants();
     if (mounted) setState(() { _participants = p; _loading = false; });
   }
@@ -109,88 +131,97 @@ class _InviteFamilyScreenState extends State<InviteFamilyScreen> {
         title: Text(context.l10n.familySync,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(14),
-        children: [
-          // ── Hero card ──────────────────────────────────
-          _HeroCard(c: c),
-          const SizedBox(height: 16),
+      body: RefreshIndicator(
+        // Pull down: sync now and ask iCloud who has joined.
+        onRefresh: () async {
+          await SyncService.instance.refresh();
+          await _load(inPlace: true);
+        },
+        color: c.green,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(14),
+          children: [
+            // ── Hero card ──────────────────────────────────
+            _HeroCard(c: c),
+            const SizedBox(height: 16),
 
-          // ── Invite button ─────────────────────────────
-          if (isOwner) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _openShareSheet,
-                icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: Text(context.l10n.inviteSomeone,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.of(context).green,
-                  foregroundColor: AppColors.of(context).onAccent,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero),
+            // ── Invite button ─────────────────────────────
+            if (isOwner) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _openShareSheet,
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: Text(context.l10n.inviteSomeone,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.of(context).green,
+                    foregroundColor: AppColors.of(context).onAccent,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.zero),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Center(
-              child: Text(
-                context.l10n.inviteSub,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: c.txt2),
+              const SizedBox(height: 6),
+              Center(
+                child: Text(
+                  context.l10n.inviteSub,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: c.txt2),
+                ),
               ),
+              const SizedBox(height: 20),
+            ],
+
+            // ── Connected people ──────────────────────────
+            Text(
+              context.l10n.connected.toUpperCase(),
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: c.txt2,
+                  letterSpacing: 0.8),
             ),
+            const SizedBox(height: 8),
+
+            if (_loading)
+              const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator()))
+            else if (_participants.isEmpty)
+              _EmptyParticipants(c: c, onInvite: isOwner ? _openShareSheet : null)
+            else
+              ..._participants.map((p) => _ParticipantTile(
+                    c: c,
+                    participant: p,
+                    displayName: _displayName(p),
+                    onRevoke: p['role'] == 'participant' && isOwner
+                        ? () => _revoke(p)
+                        : null,
+                  )),
+
+            if (!_loading && SyncService.instance.lastSyncedAt != null) ...[
+              const SizedBox(height: 10),
+              Center(
+                child: Text(
+                  context.l10n.lastSynced(
+                      _relTime(SyncService.instance.lastSyncedAt!)),
+                  style: TextStyle(fontSize: 12, color: c.txt2),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 24),
+
+            // ── How it works ──────────────────────────────
+            _HowItWorks(c: c),
             const SizedBox(height: 20),
           ],
-
-          // ── Connected people ──────────────────────────
-          Text(
-            context.l10n.connected.toUpperCase(),
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: c.txt2,
-                letterSpacing: 0.8),
-          ),
-          const SizedBox(height: 8),
-
-          if (_loading)
-            const Center(
-                child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator()))
-          else if (_participants.isEmpty)
-            _EmptyParticipants(c: c, onInvite: isOwner ? _openShareSheet : null)
-          else
-            ..._participants.map((p) => _ParticipantTile(
-                  c: c,
-                  participant: p,
-                  displayName: _displayName(p),
-                  onRevoke: p['role'] == 'participant' && isOwner
-                      ? () => _revoke(p)
-                      : null,
-                )),
-
-          if (!_loading && SyncService.instance.lastSyncedAt != null) ...[
-            const SizedBox(height: 10),
-            Center(
-              child: Text(
-                context.l10n.lastSynced(
-                    _relTime(SyncService.instance.lastSyncedAt!)),
-                style: TextStyle(fontSize: 12, color: c.txt2),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 24),
-
-          // ── How it works ──────────────────────────────
-          _HowItWorks(c: c),
-          const SizedBox(height: 20),
-        ],
+        ),
       ),
     );
   }

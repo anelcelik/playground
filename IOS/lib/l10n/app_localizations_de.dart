@@ -676,6 +676,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get familySyncSub => 'Über Apple-IDs hinweg teilen';
 
   @override
+  String get familySyncProblem =>
+      'iCloud war nicht erreichbar. Es wird bald erneut versucht.';
+
+  @override
+  String get widgetNextPlan => 'Nächster Plan';
+
+  @override
+  String get widgetNoPlans => 'In den nächsten zwei Wochen ist nichts geplant';
+
+  @override
+  String get tomorrow => 'Morgen';
+
+  @override
   String get app => 'App';
 
   @override

@@ -1,0 +1,6 @@
+/* Home Screen widget gallery and empty state. */
+"widget.streak.name" = "Serie & Woche";
+"widget.streak.description" = "Deine Tage in Folge und diese Woche. Die mittlere Größe zeigt auch den nächsten Plan.";
+"widget.plan.name" = "Nächster Plan";
+"widget.plan.description" = "Was als Nächstes geplant ist.";
+"widget.empty" = "Öffne Playground Tracker einmal, damit dieses Widget gefüllt wird.";

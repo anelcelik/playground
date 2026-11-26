@@ -181,21 +181,16 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// Sync state as a 7px square — squares, not circles, per the system.
+/// A 7px square (squares, not circles, per the system) only when the last
+/// sync failed; Settings › Family sync says why. Syncing itself shows
+/// nothing: it runs at every start, and a dot for it only confused.
 class _SyncDot extends StatelessWidget {
   final SyncStatus status;
   const _SyncDot({required this.status});
 
   @override
   Widget build(BuildContext context) {
-    if (status == SyncStatus.synced || status == SyncStatus.unavailable) {
-      return const SizedBox.shrink();
-    }
-    final color = switch (status) {
-      SyncStatus.syncing => AppColors.pending,
-      SyncStatus.error => AppColors.of(context).green,
-      _ => AppColors.of(context).hairline,
-    };
-    return Container(width: 7, height: 7, color: color);
+    if (status != SyncStatus.error) return const SizedBox.shrink();
+    return Container(width: 7, height: 7, color: AppColors.pending);
   }
 }

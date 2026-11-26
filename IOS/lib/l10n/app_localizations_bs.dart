@@ -676,6 +676,19 @@ class AppLocalizationsBs extends AppLocalizations {
   String get familySyncSub => 'Dijeli između Apple ID-ova';
 
   @override
+  String get familySyncProblem =>
+      'iCloud nije dostupan. Uskoro ćemo pokušati ponovo.';
+
+  @override
+  String get widgetNextPlan => 'Sljedeći plan';
+
+  @override
+  String get widgetNoPlans => 'Ništa nije planirano za naredne dvije sedmice';
+
+  @override
+  String get tomorrow => 'Sutra';
+
+  @override
   String get app => 'Aplikacija';
 
   @override

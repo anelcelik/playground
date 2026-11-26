@@ -23,6 +23,10 @@ class DatabaseHelper {
   /// iCloud). The daily reminders listen: a logged day needs none.
   final ValueNotifier<int> entriesVersion = ValueNotifier(0);
 
+  /// Counts up when a plan or a plan's day (Done / Skip) is saved here, so
+  /// the Home Screen widget can show the next plan.
+  final ValueNotifier<int> plansVersion = ValueNotifier(0);
+
   Future<Database> get database => _dbFuture ??= _initDB();
 
   /// Settings › Delete all data: closes the database and deletes its file,
@@ -1089,6 +1093,7 @@ class DatabaseHelper {
           ..['is_deleted'] = 0
           ..['needs_push'] = 1,
         conflictAlgorithm: ConflictAlgorithm.replace);
+    plansVersion.value++;
   }
 
   /// The plan with [id]; null when there is none or it was deleted.
@@ -1117,6 +1122,7 @@ class DatabaseHelper {
     );
     await db.delete('recurring_activity_logs',
         where: 'activity_id = ?', whereArgs: [id]);
+    plansVersion.value++;
   }
 
   // ── Recurring logs ─────────────────────────────────────────
@@ -1147,6 +1153,7 @@ class DatabaseHelper {
     final rows = await db.query('recurring_activity_logs',
         where: 'activity_id = ? AND date = ?',
         whereArgs: [log.activityId, log.date]);
+    plansVersion.value++;
     return RecurringLog.fromMap(rows.first);
   }
 }

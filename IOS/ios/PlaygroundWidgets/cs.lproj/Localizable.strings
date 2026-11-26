@@ -1,0 +1,6 @@
+/* Home Screen widget gallery and empty state. */
+"widget.streak.name" = "Série a týden";
+"widget.streak.description" = "Vaše dny v řadě a tento týden. Střední velikost ukazuje i další plán.";
+"widget.plan.name" = "Další plán";
+"widget.plan.description" = "Co je naplánováno jako další.";
+"widget.empty" = "Otevřete jednou Playground Tracker, aby se widget naplnil.";

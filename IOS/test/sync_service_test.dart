@@ -1,6 +1,7 @@
 // The sync cycle with the native CloudKit side replaced by a fake: what is
 // sent, what is merged, and how failures are reported.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -24,6 +25,13 @@ void main() {
   Map<String, dynamic> remote = {};
   PlatformException? failure;
   final calls = <MethodCall>[];
+  // While set, fetchChanges waits for it: iCloud is slow to answer.
+  Completer<void>? slowICloud;
+  void answerNow() {
+    final waiting = slowICloud!;
+    slowICloud = null;
+    waiting.complete();
+  }
 
   List<MethodCall> named(String method) =>
       calls.where((c) => c.method == method).toList();
@@ -39,10 +47,15 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     remote = {};
     failure = null;
+    slowICloud = null;
     calls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
+      final waiting = slowICloud;
+      if (call.method == 'fetchChanges' && waiting != null) {
+        await waiting.future;
+      }
       if (failure != null) throw failure!;
       return call.method == 'fetchChanges' ? jsonEncode(remote) : null;
     });
@@ -137,6 +150,48 @@ void main() {
     await sync.sync();
     expect(sync.status.value, SyncStatus.synced);
     expect(await db.getDirtyEntries(), isEmpty);
+  });
+
+  test('someone accepting the invitation tells the Family sync screen',
+      () async {
+    final before = sync.shareVersion.value;
+    await sync.sync();
+    expect(sync.shareVersion.value, before);
+
+    remote = {'share_changed': true};
+    await sync.sync();
+    expect(sync.shareVersion.value, before + 1);
+  });
+
+  test('pulling down while a sync runs waits for it and for the fetch after '
+      'it', () async {
+    slowICloud = Completer<void>();
+    final running = sync.sync();
+    await pumpEventQueue();
+    expect(named('fetchChanges'), hasLength(1));
+
+    var pulledDone = false;
+    final pulled = sync.refresh().then((_) => pulledDone = true);
+    await pumpEventQueue();
+    expect(pulledDone, isFalse);
+
+    answerNow();
+    await pulled;
+    // The pull asked iCloud again: a push from the other phone that came in
+    // during the first fetch is not missed.
+    expect(named('fetchChanges'), hasLength(2));
+    expect(sync.status.value, SyncStatus.synced);
+    await running;
+  });
+
+  test('a slow iCloud gives the spinner back; the sync goes on', () async {
+    slowICloud = Completer<void>();
+    await sync.refresh(limit: const Duration(milliseconds: 50));
+    expect(sync.status.value, SyncStatus.syncing);
+
+    answerNow();
+    await sync.sync();
+    expect(sync.status.value, SyncStatus.synced);
   });
 
   test('the export has one row per entry, oldest first, safely quoted', () {

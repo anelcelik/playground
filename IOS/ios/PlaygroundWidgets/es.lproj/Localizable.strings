@@ -1,0 +1,6 @@
+/* Home Screen widget gallery and empty state. */
+"widget.streak.name" = "Racha y semana";
+"widget.streak.description" = "Tu racha y esta semana. El tamaño mediano también muestra el próximo plan.";
+"widget.plan.name" = "Próximo plan";
+"widget.plan.description" = "Lo próximo que está planeado.";
+"widget.empty" = "Abre Playground Tracker una vez para rellenar este widget.";

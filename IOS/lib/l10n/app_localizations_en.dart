@@ -669,6 +669,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familySyncSub => 'Share across Apple IDs';
 
   @override
+  String get familySyncProblem => 'Couldn\'t reach iCloud. Trying again soon.';
+
+  @override
+  String get widgetNextPlan => 'Next plan';
+
+  @override
+  String get widgetNoPlans => 'Nothing planned for the next two weeks';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
   String get app => 'App';
 
   @override

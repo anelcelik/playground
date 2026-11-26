@@ -1,0 +1,6 @@
+/* Home Screen widget gallery and empty state. */
+"widget.streak.name" = "Dani zaredom i sedmica";
+"widget.streak.description" = "Tvoji dani zaredom i ova sedmica. Srednja veličina prikazuje i sljedeći plan.";
+"widget.plan.name" = "Sljedeći plan";
+"widget.plan.description" = "Šta je sljedeće planirano.";
+"widget.empty" = "Otvori Playground Tracker jednom da se ovaj widget popuni.";

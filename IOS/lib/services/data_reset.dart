@@ -5,6 +5,7 @@ import '../models/dashboard_prefs.dart';
 import '../notifications/notification_service.dart';
 import '../settings/app_settings.dart';
 import '../sync/sync_service.dart';
+import 'widget_service.dart';
 
 /// Bumped to restart the app's screens from scratch (main.dart keys its
 /// router on it): after Delete all data, the app opens at onboarding.
@@ -29,6 +30,8 @@ Future<bool> deleteAllData() async {
     await DatabaseHelper.instance.deleteEverything();
     await AppSettings.instance.reload();
     await DashboardPrefs.instance.load();
+    // The widgets must not keep showing the deleted streak and plans.
+    WidgetService.instance.schedule();
     return true;
   } finally {
     sync.paused = false;

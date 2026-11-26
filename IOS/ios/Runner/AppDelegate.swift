@@ -4,6 +4,7 @@ import EventKitUI
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -29,6 +30,9 @@ import UniformTypeIdentifiers
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShareBridge") {
       ShareBridge.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WidgetBridge") {
+      WidgetBridge.register(with: registrar.messenger())
     }
   }
 
@@ -202,6 +206,28 @@ final class CalendarBridge: NSObject, EKEventEditViewDelegate {
       top = presented
     }
     return top
+  }
+}
+
+// Home Screen widgets (ios/PlaygroundWidgets): lib/services/widget_service.dart
+// sends their data as JSON. It goes into the App Group the widget extension
+// reads, then the widgets redraw. Without the App Group entitlement (a
+// development install) the write lands in the app's own defaults: harmless.
+enum WidgetBridge {
+  static let appGroup = "group.com.playground.tracker"
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "com.playground.tracker/widget", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "update", let json = call.arguments as? String else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      UserDefaults(suiteName: appGroup)?.set(json, forKey: "widget_data")
+      WidgetCenter.shared.reloadAllTimelines()
+      result(nil)
+    }
   }
 }
 

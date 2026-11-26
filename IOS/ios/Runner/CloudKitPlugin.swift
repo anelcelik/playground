@@ -44,6 +44,11 @@ import UIKit
     private var channel: FlutterMethodChannel?
     private var cachedZone: CKRecordZone?
     private var cachedDB: CKDatabase?
+    /// Goes up whenever the cached zone is dropped (a share accepted, the
+    /// share sheet saved, the zone gone). A zone lookup that started before
+    /// that is stale: it may have seen the own zone while the family's
+    /// shared one was being joined, so it is done again. Main thread only.
+    private var zoneGeneration = 0
 
     // MARK: - Init
 
@@ -230,8 +235,7 @@ import UIKit
                             self.kZoneKey, self.kZoneChanged, self.kJoined] {
                     UserDefaults.standard.removeObject(forKey: key)
                 }
-                self.cachedZone = nil
-                self.cachedDB = nil
+                self.dropCachedZone()
                 self.finish(result, nil)
             }
         }
@@ -250,6 +254,7 @@ import UIKit
             action(db, zone.zoneID)
             return
         }
+        let generation = zoneGeneration
         ckContainer.accountStatus { status, _ in
             guard status == .available else {
                 self.finish(result, self.err(
@@ -265,10 +270,19 @@ import UIKit
                         "NO_ZONE", "Could not find or create the CloudKit zone"))
                     return
                 }
-                self.noteZone(zone, db: db)
-                self.cachedZone = zone
-                self.cachedDB   = db
-                action(db, zone.zoneID)
+                DispatchQueue.main.async {
+                    // The invitation link opened the app: accepting it ran
+                    // during this lookup. Look again, or this phone would
+                    // keep its own log until the app is restarted.
+                    guard generation == self.zoneGeneration else {
+                        self.withZone(result, action: action)
+                        return
+                    }
+                    self.noteZone(zone, db: db)
+                    self.cachedZone = zone
+                    self.cachedDB   = db
+                    action(db, zone.zoneID)
+                }
             }
         }
     }
@@ -298,6 +312,12 @@ import UIKit
         let gone: (CKError) -> Bool = { $0.code == .zoneNotFound || $0.code == .userDeletedZone }
         let partial = (ck.partialErrorsByItemID ?? [:]).values.compactMap { $0 as? CKError }
         guard gone(ck) || partial.contains(where: gone) else { return }
+        DispatchQueue.main.async { self.dropCachedZone() }
+    }
+
+    /// Main thread only (see zoneGeneration).
+    private func dropCachedZone() {
+        zoneGeneration += 1
         cachedZone = nil
         cachedDB = nil
     }
@@ -522,6 +542,7 @@ import UIKit
         var configMap: [String: Any]?       = nil
         var newToken: CKServerChangeToken?  = nil
         var zoneError: Error?               = nil
+        var shareChanged                    = false
 
         var zoneCfg = CKFetchRecordZoneChangesOperation.ZoneConfiguration()
         zoneCfg.previousServerChangeToken = prevToken
@@ -534,7 +555,10 @@ import UIKit
 
         op.recordWasChangedBlock = { _, recordResult in
             guard case .success(let record) = recordResult else { return }
-            if record.recordType == "PlaygroundEntry" {
+            if record is CKShare {
+                // Someone accepted the invitation or left the family log.
+                shareChanged = true
+            } else if record.recordType == "PlaygroundEntry" {
                 changedEntries.append(self.entryToMap(record))
             } else if record.recordType == "FamilyConfig" {
                 configMap = self.configToMap(record)
@@ -609,6 +633,7 @@ import UIKit
             let payload: [String: Any] = [
                 "zone_changed":      zoneChanged,
                 "joined":            joined,
+                "share_changed":     shareChanged,
                 "entries":           changedEntries,
                 "deleted_uuids":     deletedUuids,
                 "plans":             changedPlans,
@@ -712,6 +737,14 @@ import UIKit
         }
     }
 
+    /// Who is in the family log changed (invited, accepted, removed): the
+    /// Family sync screen reloads its Connected list.
+    private func notifyShareChanged() {
+        DispatchQueue.main.async {
+            self.channel?.invokeMethod("shareChanged", arguments: nil)
+        }
+    }
+
     // MARK: - Share acceptance (called from SceneDelegate)
 
     public func acceptShare(metadata: CKShare.Metadata) {
@@ -721,11 +754,13 @@ import UIKit
             case .success:
                 // Invalidate cache so the shared database is discovered on next
                 // sync, reset the shared-DB change token, and sync immediately.
-                self.cachedZone = nil
-                self.cachedDB   = nil
-                UserDefaults.standard.removeObject(forKey: self.kSharedToken)
                 print("[CloudKit] Share accepted successfully")
-                self.notifyRemoteChange()
+                DispatchQueue.main.async {
+                    self.dropCachedZone()
+                    UserDefaults.standard.removeObject(forKey: self.kSharedToken)
+                    self.notifyRemoteChange()
+                    self.notifyShareChanged()
+                }
             case .failure(let error):
                 print("[CloudKit] Accept share error: \(error)")
             }
@@ -977,15 +1012,15 @@ extension CloudKitPlugin: UICloudSharingControllerDelegate {
         _ csc: UICloudSharingController
     ) {
         // Invalidate cached zone so the next sync re-discovers participants
-        cachedZone = nil
-        cachedDB   = nil
+        dropCachedZone()
+        notifyShareChanged()
     }
 
     public func cloudSharingControllerDidStopSharing(
         _ csc: UICloudSharingController
     ) {
-        cachedZone = nil
-        cachedDB   = nil
+        dropCachedZone()
+        notifyShareChanged()
     }
 
     public func itemTitle(for csc: UICloudSharingController) -> String? {

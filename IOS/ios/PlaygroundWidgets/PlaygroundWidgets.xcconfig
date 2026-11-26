@@ -1,0 +1,4 @@
+// The widget extension must carry the app's version and build number.
+// Flutter writes them to Generated.xcconfig before every build; the "?"
+// keeps Xcode quiet before the first one.
+#include? "../Flutter/Generated.xcconfig"

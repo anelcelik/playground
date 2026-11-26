@@ -40,14 +40,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _load();
     AppSettings.instance.addListener(_onSettingsChanged);
     DashboardPrefs.instance.addListener(_onSettingsChanged);
-    SyncService.instance.dataVersion.addListener(_load);
+    SyncService.instance.dataVersion.addListener(_reloadInPlace);
   }
 
   @override
   void dispose() {
     AppSettings.instance.removeListener(_onSettingsChanged);
     DashboardPrefs.instance.removeListener(_onSettingsChanged);
-    SyncService.instance.dataVersion.removeListener(_load);
+    SyncService.instance.dataVersion.removeListener(_reloadInPlace);
     super.dispose();
   }
 
@@ -105,8 +105,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _ => '',
       };
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  /// What sync brought in: update the figures without swapping the list
+  /// for the loading bar (that would also drop a pull-to-refresh spinner).
+  void _reloadInPlace() => _load(inPlace: true);
+
+  Future<void> _load({bool inPlace = false}) async {
+    if (!inPlace || _data == null) setState(() => _loading = true);
     final data = await DatabaseHelper.instance.getDashboard(
       period: _period,
       weekStart: _period == 'week' ? _ref : null,
@@ -192,9 +196,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 )
               : _data == null
                   ? const SizedBox.shrink()
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 28),
-                      children: _content(c, _data!),
+                  : RefreshIndicator(
+                      // Pull down for the other phone's visits (see Today).
+                      onRefresh: () async {
+                        await SyncService.instance.refresh();
+                        await _load(inPlace: true);
+                      },
+                      color: c.green,
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 28),
+                        children: _content(c, _data!),
+                      ),
                     ),
         ),
       ],

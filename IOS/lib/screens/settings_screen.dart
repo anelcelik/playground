@@ -61,11 +61,17 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        _Row(
-          label: context.l10n.familySync,
-          value: context.l10n.familySyncSub,
-          onTap: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const InviteFamilyScreen())),
+        // The dot on the Settings tab means the last sync failed: say so here.
+        ValueListenableBuilder<SyncStatus>(
+          valueListenable: SyncService.instance.status,
+          builder: (context, status, _) => _Row(
+            label: context.l10n.familySync,
+            value: status == SyncStatus.error
+                ? context.l10n.familySyncProblem
+                : context.l10n.familySyncSub,
+            onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const InviteFamilyScreen())),
+          ),
         ),
         const Rule(),
         SectionLabel(context.l10n.app),

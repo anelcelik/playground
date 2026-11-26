@@ -1,0 +1,6 @@
+/* Home Screen widget gallery and empty state. */
+"widget.streak.name" = "Streak & week";
+"widget.streak.description" = "Your streak and this week. The medium size also shows the next plan.";
+"widget.plan.name" = "Next plan";
+"widget.plan.description" = "What's planned next.";
+"widget.empty" = "Open Playground Tracker once to fill this widget.";

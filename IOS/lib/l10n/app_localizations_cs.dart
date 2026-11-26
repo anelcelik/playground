@@ -677,6 +677,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get familySyncSub => 'Sdílení mezi Apple ID';
 
   @override
+  String get familySyncProblem =>
+      'Nepodařilo se spojit s iCloudem. Brzy to zkusíme znovu.';
+
+  @override
+  String get widgetNextPlan => 'Další plán';
+
+  @override
+  String get widgetNoPlans => 'Na příští dva týdny není nic naplánováno';
+
+  @override
+  String get tomorrow => 'Zítra';
+
+  @override
   String get app => 'Aplikace';
 
   @override

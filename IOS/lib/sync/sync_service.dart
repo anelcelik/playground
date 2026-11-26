@@ -24,6 +24,7 @@ class SyncService {
     // or right after this device accepts a share — sync immediately.
     _kChannel.setMethodCallHandler((call) async {
       if (call.method == 'remoteChange') sync();
+      if (call.method == 'shareChanged') shareVersion.value++;
     });
   }
 
@@ -37,9 +38,18 @@ class SyncService {
   /// from the other phone, new names). Screens listen and reload.
   final ValueNotifier<int> dataVersion = ValueNotifier(0);
 
+  /// Counts up when who is in the family log changed (an invitation sent or
+  /// accepted, someone removed). The Family sync screen listens.
+  final ValueNotifier<int> shareVersion = ValueNotifier(0);
+
   /// A sync was asked for while one was running: run once more after it, so
   /// a change push or an accepted invitation is never dropped.
   bool _again = false;
+
+  /// The sync that is running now, with its re-runs. Asking for a sync
+  /// meanwhile returns it, so pull to refresh waits until the other phone's
+  /// changes are really in.
+  Future<void>? _running;
 
   /// Set while all data is being deleted, so no sync recreates the iCloud
   /// copy between deleting it and wiping the local database.
@@ -55,16 +65,37 @@ class SyncService {
   ///    (merge first, so we never overwrite newer remote data with stale local).
   /// 2. Pushes only records modified since the last successful push
   ///    (needs_push flag), batched into a single native call.
-  Future<void> sync() async {
+  /// Completes when this sync (or the one already running, and the run it
+  /// asked for) is done. Never throws: failures end up in [status].
+  Future<void> sync() {
     if (!_isIos) {
       status.value = SyncStatus.unavailable;
-      return;
+      return Future.value();
     }
-    if (paused) return;
-    if (status.value == SyncStatus.syncing) {
+    if (paused) return Future.value();
+    final running = _running;
+    if (running != null) {
       _again = true;
-      return;
+      return running;
     }
+    final run = _runUntilDone();
+    _running = run;
+    return run;
+  }
+
+  Future<void> _runUntilDone() async {
+    try {
+      do {
+        _again = false;
+        await _syncOnce();
+      } while (_again && !paused);
+    } finally {
+      // An await always yields first, so sync() has set _running by now.
+      _running = null;
+    }
+  }
+
+  Future<void> _syncOnce() async {
     status.value = SyncStatus.syncing;
 
     try {
@@ -90,12 +121,13 @@ class SyncService {
       debugPrint('[CloudKit] sync error: $e\n$st');
       status.value = SyncStatus.error;
     }
-
-    if (_again) {
-      _again = false;
-      await sync();
-    }
   }
+
+  /// Pull to refresh: ask iCloud now and wait for the answer, but give the
+  /// spinner back after [limit] when the network is slow; the sync goes on
+  /// and the screens reload by themselves when it brings something in.
+  Future<void> refresh({Duration limit = const Duration(seconds: 15)}) =>
+      sync().timeout(limit, onTimeout: () {});
 
   /// Settings › Delete all data: deletes this family's iCloud copy so sync
   /// can't bring it back. True when it is gone or there is none to reach
@@ -249,6 +281,8 @@ class SyncService {
     if (data['zone_changed'] == true) await db.markAllForPush();
     // Joined a family's log: their names win over the ones typed here.
     if (data['joined'] == true) await db.setMeta('family_updated_at', '0');
+    // Someone accepted the invitation or left: their name in Connected.
+    if (data['share_changed'] == true) shareVersion.value++;
 
     // Only merge if there are actual changes
     final entries = data['entries'] as List?;

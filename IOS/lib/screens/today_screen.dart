@@ -212,7 +212,12 @@ class _TodayScreenState extends State<TodayScreen> {
     if (_loading) return const SizedBox.shrink();
 
     return RefreshIndicator(
-      onRefresh: _load,
+      // Pulling down asks iCloud for the other phone's visits, not only the
+      // database on this phone.
+      onRefresh: () async {
+        await SyncService.instance.refresh();
+        await _load();
+      },
       color: c.green,
       child: ListView(
         padding: EdgeInsets.zero,

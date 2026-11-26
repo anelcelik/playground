@@ -1292,6 +1292,30 @@ abstract class AppLocalizations {
   /// **'Share across Apple IDs'**
   String get familySyncSub;
 
+  /// No description provided for @familySyncProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach iCloud. Trying again soon.'**
+  String get familySyncProblem;
+
+  /// No description provided for @widgetNextPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Next plan'**
+  String get widgetNextPlan;
+
+  /// No description provided for @widgetNoPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for the next two weeks'**
+  String get widgetNoPlans;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
   /// No description provided for @app.
   ///
   /// In en, this message translates to:

@@ -62,6 +62,12 @@ jobs:
             --type IOS_APP_STORE \
             --strict-match-identifier \
             --create
+          # The Home Screen widgets (ios/PlaygroundWidgets) are an App ID of
+          # their own and need their own profile; use-profiles sets both.
+          app-store-connect fetch-signing-files "$BUNDLE_ID.widgets" \
+            --type IOS_APP_STORE \
+            --strict-match-identifier \
+            --create
           keychain initialize
           keychain add-certificates
           xcode-project use-profiles

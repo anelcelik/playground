@@ -15,6 +15,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/data_reset.dart';
 import 'services/quick_action_service.dart';
+import 'services/widget_service.dart';
 import 'settings/app_settings.dart';
 import 'sync/sync_controller.dart';
 import 'sync/sync_service.dart';
@@ -65,6 +66,9 @@ Future<void> main() async {
 
   // iCloud sync (no-op on non-iOS platforms)
   SyncController.instance.start();
+
+  // Home Screen widgets: streak, week and next plan (iOS only).
+  WidgetService.instance.start();
 
   // Home Screen long-press shortcuts ("Log a Visit" / "View Dashboard")
   await _startupStep('quick actions', QuickActionService.instance.init);
