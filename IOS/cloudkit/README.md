@@ -28,7 +28,7 @@ field is added):
 Fields can be added later. A field or type that is already in production
 can't be removed: Apple refuses such a schema.
 
-Not in the file: `cloudkit.share`, the system type for the family
-invitation. It can't be written in this format. If inviting someone fails on
-TestFlight with an error about the `cloudkit.share` type, run a Development
-build once (see the go-live checklist), tap Invite there, and deploy again.
+`cloudkit.share` is the system type for the family invitation. It is in
+the file (added 2026-11-26), with the type and field names in quotes because
+they contain dots. Without it in production, inviting fails on TestFlight
+and App Store builds, and the app only says "Sharing couldn't be opened".
