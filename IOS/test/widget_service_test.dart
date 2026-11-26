@@ -80,6 +80,8 @@ void main() {
     ]);
     expect(plans.first['detail'], 'Evening · Bean');
     expect(plans[1]['detail'], 'Morning');
+    // The app's date order (European by default), as everywhere else.
+    expect(plans[1]['day'], 'Fri, 27 Nov');
   });
 
   test('colours go as #AARRGGBB, texts in the app language', () async {

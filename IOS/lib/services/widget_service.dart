@@ -187,8 +187,13 @@ class WidgetService with WidgetsBindingObserver {
 
   static int _shiftOrder(String shift) => shift == 'evening' ? 1 : 0;
 
-  /// "Wed 3 Dec" in the app's language and date order.
-  static String _dayLabel(DateTime d) => DateFormat.MMMEd().format(d);
+  /// "Thu, 3 Dec" / "Thu, Dec 3": English follows the app's date order
+  /// (as fmtDateFull does), other languages their own.
+  static String _dayLabel(DateTime d) {
+    final s = AppSettings.instance;
+    if (!s.isEnglish) return DateFormat.MMMEd().format(d);
+    return DateFormat(s.euDate ? 'EEE, d MMM' : 'EEE, MMM d').format(d);
+  }
 
   /// "#AARRGGBB".
   static String _hex(Color c) =>

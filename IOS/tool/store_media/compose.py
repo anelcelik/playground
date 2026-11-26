@@ -4,6 +4,7 @@ store_media_test.dart renders.
 
     python3 tool/store_media/compose.py            # everything
     python3 tool/store_media/compose.py shots      # App Store images only
+    python3 tool/store_media/compose.py shots 09   # only slide 09-…
     python3 tool/store_media/compose.py gifs       # GIFs / MP4s only
 
 Captions are laid out in HTML and photographed with headless Chrome; the
@@ -58,6 +59,13 @@ SLIDES = [
      'No account. No ads. No tracking.',
      'Your log stays on your iPhone and in your own iCloud.',
      ['08-welcome']),
+    # A bigger phone that runs off the bottom: the widgets sit at the top
+    # of the Home Screen and the rest of it is empty wallpaper.
+    ('09-widgets', CREAM, GREEN, GREEN,
+     'Your streak on the Home Screen',
+     'This week at a glance, and what is planned next. '
+     'No need to open the app.',
+     ['09-widgets'], (1120, 760)),
 ]
 
 FONT_CSS = '\n'.join(
@@ -93,12 +101,12 @@ def phone_html(img, left, top, extra=''):
 </div>"""
 
 
-def slide_html(bg, head, sub_col, headline, sub, screens):
+def slide_html(bg, head, sub_col, headline, sub, screens, zoom=None):
     W, H = 1320, 2868
     if len(screens) == 1:
-        sw = 960
+        sw, top = zoom or (960, 640)
         phones = phone_html(SRC / f'screens/{screens[0]}.png',
-                            (W - sw) // 2 - 22, 640)
+                            (W - sw) // 2 - 22, top)
         css = phone_css(sw)
     else:
         sw = 600
@@ -136,17 +144,22 @@ def chrome_shot(html, out, w, h, transparent=False):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def shots():
+def shots(only=()):
+    """All slides, or those whose name starts with one of [only]."""
     dest = OUT / 'app-store'
     dest.mkdir(parents=True, exist_ok=True)
-    for name, bg, head, sub_col, headline, sub, screens in SLIDES:
+    for name, bg, head, sub_col, headline, sub, screens, *zoom in SLIDES:
+        if only and not name.startswith(tuple(only)):
+            continue
         out = dest / f'{name}.png'
-        chrome_shot(slide_html(bg, head, sub_col, headline, sub, screens),
-                    out, 1320, 2868)
+        chrome_shot(slide_html(bg, head, sub_col, headline, sub, screens,
+                               *zoom), out, 1320, 2868)
         print('  ', out.relative_to(IOS.parent))
     raw = OUT / 'plain'
     raw.mkdir(parents=True, exist_ok=True)
     for png in sorted((SRC / 'screens').glob('*.png')):
+        if only and not png.stem.startswith(tuple(only)):
+            continue
         shutil.copy(png, raw / png.name)
 
 
@@ -216,6 +229,7 @@ if __name__ == '__main__':
     TMP.mkdir(parents=True, exist_ok=True)
     what = sys.argv[1:] or ['shots', 'gifs']
     if 'shots' in what:
-        shots()
+        # compose.py shots 09  → only slides whose name starts with 09
+        shots([w for w in what if w not in ('shots', 'gifs')])
     if 'gifs' in what:
         gifs()

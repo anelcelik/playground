@@ -22,6 +22,7 @@ import 'package:playground_tracker/main.dart';
 import 'package:playground_tracker/models/entry.dart';
 import 'package:playground_tracker/models/goal.dart';
 import 'package:playground_tracker/models/recurring_activity.dart';
+import 'package:playground_tracker/services/widget_service.dart';
 import 'package:playground_tracker/settings/app_settings.dart';
 import 'package:playground_tracker/theme.dart';
 import 'package:playground_tracker/widgets/modernist.dart';
@@ -525,6 +526,18 @@ void main() {
     await shot(t, '08-welcome');
   });
 
+  // The Home Screen widgets, drawn from the data the app hands them
+  // (WidgetService.build), laid out as ios/PlaygroundWidgets does.
+  testWidgets('screen widgets', (t) async {
+    await _boot(t, AppPalette.swingLight);
+    final data = await t.runAsync(() => WidgetService.build(DateTime.now()));
+    final icon = MemoryImage(File('assets/icon.png').readAsBytesSync());
+    await t.pumpWidget(_HomeStage(data: data!, icon: icon));
+    await t.runAsync(
+        () => precacheImage(icon, _stageKey.currentContext!));
+    await shot(t, '09-widgets');
+  });
+
   // ── GIFs (frames at 1.25x, 25 fps) ─────────────────────────────────
 
   testWidgets('gif log-visit', (t) async {
@@ -724,5 +737,344 @@ void main() {
       await next();
       await small(t, lang, 'o6-look');
     });
+  }
+}
+
+// ── Home Screen with the widgets ─────────────────────────────────────
+//
+// A copy of ios/PlaygroundWidgets/PlaygroundWidgets.swift in Flutter, for
+// the store screenshot only: same sizes (iPhone 6.9": small 170 pt,
+// medium 364 x 170, 16 pt margins), fonts, colours and data.
+
+class _HomeStage extends StatelessWidget {
+  const _HomeStage({required this.data, required this.icon});
+  final Map<String, dynamic> data;
+  final ImageProvider icon;
+
+  static const _left = 38.0, _small = 170.0, _medium = 364.0, _gap = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget labelled(Widget child, String label, double width) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            child,
+            const SizedBox(height: 6),
+            SizedBox(
+              width: width,
+              child: Text(label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontFamily: 'Archivo',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      shadows: [Shadow(color: Color(0x66000000), blurRadius: 4)])),
+            ),
+          ],
+        );
+    const name = 'Playground Tracker';
+    // Four icon columns across the widgets' width.
+    const column = _medium / 4;
+
+    return RepaintBoundary(
+      key: _stageKey,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultTextStyle(
+          style: const TextStyle(fontFamily: 'Archivo', color: Colors.white),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF2F7564), Color(0xFF12443A), Color(0xFF0A2C25)],
+                stops: [0, 0.55, 1],
+              ),
+            ),
+            child: Stack(children: [
+              const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: _top,
+                  child: _StatusBar(color: Colors.white)),
+              Positioned(
+                left: _left,
+                top: 78,
+                child: labelled(
+                    _WidgetCard(
+                        data: data,
+                        width: _medium,
+                        child: _MediumWidget(data: data)),
+                    name,
+                    _medium),
+              ),
+              Positioned(
+                left: _left,
+                top: 78 + _small + 30,
+                child: Row(children: [
+                  labelled(
+                      _WidgetCard(
+                          data: data,
+                          width: _small,
+                          child: _StreakBlock(data: data)),
+                      name,
+                      _small),
+                  const SizedBox(width: _gap),
+                  labelled(
+                      _WidgetCard(
+                          data: data,
+                          width: _small,
+                          child: _PlanBlock(data: data, more: 1)),
+                      name,
+                      _small),
+                ]),
+              ),
+              Positioned(
+                left: _left + column / 2 - 32,
+                top: 78 + 2 * (_small + 30) + 6,
+                child: labelled(
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image(image: icon, width: 64, height: 64),
+                    ),
+                    name,
+                    76),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The widget's own background and margins.
+class _WidgetCard extends StatelessWidget {
+  const _WidgetCard(
+      {required this.data, required this.width, required this.child});
+  final Map<String, dynamic> data;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: width,
+        height: 170,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _ink(data, 'bg'),
+          borderRadius: BorderRadius.circular(23),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))
+          ],
+        ),
+        child: child,
+      );
+}
+
+Color _ink(Map<String, dynamic> data, String key) {
+  final hex = (data['colors'] as Map)[key] as String;
+  return Color(int.parse(hex.substring(1), radix: 16));
+}
+
+TextStyle _w(double size, FontWeight weight, Color color,
+        {double spacing = 0}) =>
+    TextStyle(
+        fontFamily: 'Archivo',
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: spacing,
+        height: 1.15);
+
+String _key(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+class _MediumWidget extends StatelessWidget {
+  const _MediumWidget({required this.data});
+  final Map<String, dynamic> data;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _StreakBlock(data: data)),
+          const SizedBox(width: 14),
+          Container(width: 1, color: _ink(data, 'hairline')),
+          const SizedBox(width: 14),
+          Expanded(child: _PlanBlock(data: data, more: 1)),
+        ],
+      );
+}
+
+class _StreakBlock extends StatelessWidget {
+  const _StreakBlock({required this.data});
+  final Map<String, dynamic> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final s = ((data['streaks'] as Map)[_key(now)] as Map?) ?? const {};
+    final atRisk = s['atRisk'] == true;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('${s['days'] ?? 0}',
+                style: _w(34, FontWeight.w800, _ink(data, 'txt')).copyWith(height: 1)),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text('${s['label'] ?? ''}',
+                  maxLines: 2,
+                  style: _w(9, FontWeight.w700, _ink(data, 'txt2'), spacing: 1)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text('${s['status'] ?? ''}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: _w(11, atRisk ? FontWeight.w700 : FontWeight.w500,
+                _ink(data, atRisk ? 'accentTxt' : 'txt2'))),
+        const Spacer(),
+        _WeekStrip(data: data),
+      ],
+    );
+  }
+}
+
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({required this.data});
+  final Map<String, dynamic> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final sinceMonday = today.weekday - 1;
+    final letters = (data['weekdays'] as List).cast<String>();
+    final days = data['days'] as Map;
+    final bg = _ink(data, 'bg'), txt = _ink(data, 'txt');
+    Widget mark(int count, bool isToday) {
+      if (count == -1) {
+        return Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+                border: Border.all(color: isToday ? bg : txt, width: 2)));
+      }
+      if (count == 0) {
+        return Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+                border: Border.all(
+                    color: isToday
+                        ? bg.withValues(alpha: 0.5)
+                        : _ink(data, 'hairline'),
+                    width: 1.5)));
+      }
+      return Container(
+          width: 8,
+          height: 8,
+          color: _ink(data, count >= 2 ? 'accent' : 'accentLt'));
+    }
+
+    return Row(children: [
+      for (var i = 0; i < 7; i++)
+        Expanded(
+          child: Opacity(
+            opacity: i > sinceMonday ? 0.35 : 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              color: i == sinceMonday ? txt : Colors.transparent,
+              child: Column(children: [
+                Text(letters[i],
+                    style: _w(9, FontWeight.w700,
+                        i == sinceMonday ? bg : _ink(data, 'txt2'))),
+                const SizedBox(height: 4),
+                mark(
+                    (days[_key(today.add(Duration(days: i - sinceMonday)))]
+                            as int?) ??
+                        0,
+                    i == sinceMonday),
+              ]),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+class _PlanBlock extends StatelessWidget {
+  const _PlanBlock({required this.data, required this.more});
+  final Map<String, dynamic> data;
+  final int more;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final todayKey = _key(now);
+    final tomorrowKey = _key(now.add(const Duration(days: 1)));
+    final texts = data['texts'] as Map;
+    final upcoming = (data['plans'] as List)
+        .cast<Map>()
+        .where((p) => (p['date'] as String).compareTo(todayKey) >= 0)
+        .toList();
+    String when(Map p) => p['date'] == todayKey
+        ? texts['today'] as String
+        : p['date'] == tomorrowKey
+            ? texts['tomorrow'] as String
+            : p['day'] as String;
+
+    final txt2 = _ink(data, 'txt2');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(texts['nextPlan'] as String,
+            style: _w(9, FontWeight.w700, txt2, spacing: 1)),
+        const SizedBox(height: 4),
+        if (upcoming.isEmpty) ...[
+          Text(texts['noPlans'] as String,
+              maxLines: 4, style: _w(12, FontWeight.w500, txt2)),
+          const Spacer(),
+        ] else ...[
+          Text(upcoming.first['title'] as String,
+              maxLines: 2,
+              style: _w(17, FontWeight.w800, _ink(data, 'txt'))),
+          const SizedBox(height: 4),
+          Text(when(upcoming.first),
+              maxLines: 1,
+              style: _w(
+                  12,
+                  FontWeight.w700,
+                  _ink(data,
+                      upcoming.first['date'] == todayKey ? 'accentTxt' : 'txt'))),
+          if ((upcoming.first['detail'] as String).isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(upcoming.first['detail'] as String,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _w(11, FontWeight.w500, txt2)),
+          ],
+          const Spacer(),
+          for (final p in upcoming.skip(1).take(more)) ...[
+            Container(height: 1, color: _ink(data, 'hairline')),
+            const SizedBox(height: 4),
+            Text('${p['title']} · ${when(p)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _w(11, FontWeight.w700, txt2)),
+          ],
+        ],
+      ],
+    );
   }
 }
