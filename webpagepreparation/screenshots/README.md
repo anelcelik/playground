@@ -4,10 +4,14 @@ Rendered from the real app (real fonts, sample family "Mom, Dad, Mia, Leo"),
 not mock-ups. The one exception is 09-widgets: the Home Screen widgets are
 SwiftUI, so the screenshot tool draws them in Flutter from the same data the
 app hands the widgets (`WidgetService.build`), to the same layout.
+10-nearby is the other way round: the real Apple map can't be drawn on Linux,
+so its three screens are real iOS Simulator screenshots from GitHub's Mac
+(`.github/workflows/store-shots.yml`, Central Park, New York), framed by
+`compose.py shots 10` after copying them to `IOS/build/store_media/screens/`.
 
 ## app-store/ — upload to App Store Connect
 
-Nine images at **1320 × 2868**, the iPhone 6.9" size App Store Connect asks
+Ten images (Apple's maximum) at **1320 × 2868**, the iPhone 6.9" size App Store Connect asks
 for (iPhone 16 / 17 Pro Max). Smaller iPhones are scaled from these, so this
 one set is enough. Upload them in this order:
 
@@ -22,6 +26,7 @@ one set is enough. Upload them in this order:
 | 07-themes.png | Seven looks, or your own colors |
 | 08-private.png | No account. No ads. No tracking. |
 | 09-widgets.png | Your streak on the Home Screen (added for 1.0.1) |
+| 10-nearby.png | Find playgrounds near you (added for 1.1.0) |
 
 One slide alone: `python3 IOS/tool/store_media/compose.py shots 09` after
 `flutter test tool/store_media/store_media_test.dart --plain-name 'screen widgets'`.
