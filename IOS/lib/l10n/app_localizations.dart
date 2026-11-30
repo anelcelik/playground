@@ -2429,7 +2429,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeGroupAnimals.
   ///
   /// In en, this message translates to:
-  /// **'Animals'**
+  /// **'Zoo & animals'**
   String get placeGroupAnimals;
 
   /// No description provided for @placeGroupFun.

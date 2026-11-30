@@ -1338,7 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeGroupWater => 'Swimming';
 
   @override
-  String get placeGroupAnimals => 'Animals';
+  String get placeGroupAnimals => 'Zoo & animals';
 
   @override
   String get placeGroupFun => 'Fun';

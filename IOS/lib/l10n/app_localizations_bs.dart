@@ -1355,7 +1355,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get placeGroupWater => 'Kupanje';
 
   @override
-  String get placeGroupAnimals => 'Životinje';
+  String get placeGroupAnimals => 'Zoo i životinje';
 
   @override
   String get placeGroupFun => 'Zabava';

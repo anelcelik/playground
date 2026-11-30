@@ -128,7 +128,8 @@ void main() {
     test('zoo and cinema are searched by name, only among their categories',
         () {
       final animals = searchFor(PlaceGroup.animals, ['bs']);
-      expect(animals.filtered, ['zoo', 'aquarium', 'zoološki vrt']);
+      expect(animals.filtered,
+          ['zoo', 'aquarium', 'animal park', 'zoološki vrt', 'mini zoo']);
       expect(animals.queries, ['petting zoo']);
       expect(animals.categories, ['zoo', 'aquarium']);
       final cinema = searchFor(PlaceGroup.cinema, ['cs']);

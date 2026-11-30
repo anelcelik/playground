@@ -102,10 +102,10 @@ const _filtered = <PlaceGroup, Map<String, List<String>>>{
     'es': ['playa'],
   },
   PlaceGroup.animals: {
-    'en': ['zoo', 'aquarium'],
-    'de': ['Tierpark'],
-    'cs': ['zoologická zahrada'],
-    'bs': ['zoološki vrt'],
+    'en': ['zoo', 'aquarium', 'animal park'],
+    'de': ['Tierpark', 'Wildpark'],
+    'cs': ['zoologická zahrada', 'minizoo'],
+    'bs': ['zoološki vrt', 'mini zoo'],
     'es': ['zoológico', 'acuario'],
   },
   PlaceGroup.fun: {

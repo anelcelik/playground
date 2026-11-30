@@ -1350,7 +1350,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placeGroupWater => 'Piscinas';
 
   @override
-  String get placeGroupAnimals => 'Animales';
+  String get placeGroupAnimals => 'Zoo y animales';
 
   @override
   String get placeGroupFun => 'Diversión';

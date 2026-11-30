@@ -1357,7 +1357,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get placeGroupWater => 'Koupání';
 
   @override
-  String get placeGroupAnimals => 'Zvířata';
+  String get placeGroupAnimals => 'Zoo a zvířata';
 
   @override
   String get placeGroupFun => 'Zábava';
