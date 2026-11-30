@@ -66,6 +66,12 @@ SLIDES = [
      'This week at a glance, and what is planned next. '
      'No need to open the app.',
      ['09-widgets'], (1120, 760)),
+    # Real screens from the iOS Simulator with the Apple map in them
+    # (.github/workflows/store-shots.yml → build/store_media/screens/).
+    ('10-nearby', GREEN, YELLOW, CREAM,
+     'Find playgrounds near you',
+     'Parks, pools, zoos and more from Apple Maps. Log a visit right there.',
+     ['10-nearby-place', '10-nearby-list', '10-nearby-where']),
 ]
 
 FONT_CSS = '\n'.join(
