@@ -1,6 +1,6 @@
 # Playground Tracker — Privacy Policy
 
-Effective 10 November 2026
+Effective 30 November 2026
 
 ## In short
 
@@ -8,7 +8,7 @@ Playground Tracker does not collect personal data. There is no account, no serve
 
 ## What the app stores
 
-The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app's private storage on your iPhone.
+The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, where, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app's private storage on your iPhone.
 
 ## iCloud sync and family sharing
 
@@ -21,6 +21,10 @@ Reminder notifications are scheduled on your iPhone. Nothing about them is sent 
 ## Calendar and Reminders
 
 Add to Calendar opens Apple's own event editor with the plan filled in. The app does not read your calendar; the event is saved only if you tap Add. Add to Reminders saves the plan as one new reminder in your Reminders app. The app does not read your reminders and nothing is sent anywhere.
+
+## Nearby and your location
+
+Nearby uses Apple Maps to show places for kids near you. When you use it, the app asks iOS for your location while the app is open. Your location goes only to Apple Maps for that search, under Apple's privacy policy; the app does not save it and nothing is sent to the developer. When you add a place to a visit, its name and position are saved with that visit, like the rest of your log.
 
 ## Children
 
