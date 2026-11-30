@@ -390,6 +390,8 @@
   "placeGroupAnimals": "Zvířata",
   "placeGroupFun": "Zábava",
   "placeGroupCulture": "Muzea",
+  "placeGroupCinema": "Kino",
+  "placeGroupAll": "Vše",
   "nearbyIntroTitle": "Najděte místa na hraní",
   "nearbyIntro": "Hřiště, parky, koupaliště a další místa ve vašem okolí z Apple Map. Zapište návštěvu přímo tam, kde jste, nebo si nechte ukázat cestu.",
   "nearbyUseLocation": "Použít moji polohu",

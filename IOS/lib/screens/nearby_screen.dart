@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../db/database_helper.dart';
@@ -30,14 +32,18 @@ class NearbyScreen extends StatefulWidget {
 class _NearbyScreenState extends State<NearbyScreen> {
   final _service = PlacesService.instance;
 
-  PlaceGroup _group = PlaceGroup.playground;
+  /// The chip; null is "All".
+  PlaceGroup? _group = PlaceGroup.playground;
   LocationAccess? _access;
   LatLon? _here;
 
   // Where the list is for: the phone, or a town typed in ([_areaName]).
   LatLon? _center;
   String? _areaName;
-  double _radius = 2500;
+  // After "Search this area": how far the user's map reached.
+  double? _areaRadius;
+  // How far the map shows: fitted to the places found.
+  double _mapRadius = 2500;
   int _regionVersion = 0;
 
   List<Place>? _places;
@@ -91,7 +97,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
         _here = here;
         _center = here;
         _areaName = null;
-        _radius = 2500;
+        _areaRadius = null;
+        _mapRadius = 2500;
         _regionVersion++;
         _moved = null;
       });
@@ -118,11 +125,22 @@ class _NearbyScreenState extends State<NearbyScreen> {
       _selected = null;
     });
     try {
-      final places = await _service.search(_group, center, radius: _radius);
+      final g = _group;
+      final reach = _areaRadius ?? 0;
+      final places = g == null
+          ? await _service.searchAll(center, minRadius: reach)
+          : await _service.search(g, center,
+              radius: max(reach, groupRadius(g)));
       if (!mounted) return;
       setState(() {
         _places = places;
         _busy = false;
+        // Zoom to what was found: a zoo across town, or the playgrounds
+        // round the corner.
+        if (places.isNotEmpty) {
+          _mapRadius = fitRadius(places, center);
+          _regionVersion++;
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -134,7 +152,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
     }
   }
 
-  void _pickGroup(PlaceGroup g) {
+  void _pickGroup(PlaceGroup? g) {
     if (g == _group) return;
     setState(() => _group = g);
     _search();
@@ -179,7 +197,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
       setState(() {
         _center = area.at;
         _areaName = area.name;
-        _radius = 3000;
+        _areaRadius = null;
+        _mapRadius = 3000;
         _regionVersion++;
         _moved = null;
       });
@@ -196,7 +215,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
     if (moved == null) return;
     setState(() {
       _center = moved.center;
-      _radius = moved.radius.clamp(500, 20000).toDouble();
+      _areaRadius = moved.radius.clamp(500, maxSearchRadius).toDouble();
       _moved = null;
     });
     _search();
@@ -267,6 +286,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
         PlaceGroup.animals => l.placeGroupAnimals,
         PlaceGroup.fun => l.placeGroupFun,
         PlaceGroup.culture => l.placeGroupCulture,
+        PlaceGroup.cinema => l.placeGroupCinema,
       };
 
   @override
@@ -369,6 +389,15 @@ class _NearbyScreenState extends State<NearbyScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SquareChip(
+                  label: l.placeGroupAll,
+                  small: true,
+                  selected: _group == null,
+                  onTap: () => _pickGroup(null),
+                ),
+              ),
               for (final g in PlaceGroup.values)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -391,7 +420,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
               Positioned.fill(
                 child: PlacesMap(
                   center: _center!,
-                  radius: _radius,
+                  radius: _mapRadius,
                   regionVersion: _regionVersion,
                   places: places,
                   selected: _selected,
@@ -455,6 +484,9 @@ class _NearbyScreenState extends State<NearbyScreen> {
                           itemBuilder: (_, i) => PlaceRow(
                             place: places[i],
                             from: _distanceFrom,
+                            kind: _group == null && places[i].group != null
+                                ? _groupLabel(l, places[i].group!)
+                                : null,
                             visits: _visitsText(places[i]),
                             selected: places[i].key == _selected,
                             onTap: () => _open(places[i]),

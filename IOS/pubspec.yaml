@@ -1,7 +1,7 @@
 name: playground_tracker
 description: Family playground visit tracker — fully local, no server required.
 publish_to: none
-version: 1.1.0+3
+version: 1.2.0+5
 
 environment:
   sdk: '>=3.2.0 <4.0.0'

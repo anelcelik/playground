@@ -1359,6 +1359,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placeGroupCulture => 'Museos';
 
   @override
+  String get placeGroupCinema => 'Cine';
+
+  @override
+  String get placeGroupAll => 'Todo';
+
+  @override
   String get nearbyIntroTitle => 'Encuentra sitios para jugar';
 
   @override

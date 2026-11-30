@@ -390,6 +390,8 @@
   "placeGroupAnimals": "Tiere",
   "placeGroupFun": "Freizeit",
   "placeGroupCulture": "Museen",
+  "placeGroupCinema": "Kino",
+  "placeGroupAll": "Alle",
   "nearbyIntroTitle": "Orte zum Spielen finden",
   "nearbyIntro": "Spielplätze, Parks, Schwimmbäder und mehr in deiner Nähe, aus Apple Karten. Trag einen Besuch direkt vor Ort ein oder lass dir den Weg zeigen.",
   "nearbyUseLocation": "Meinen Standort verwenden",

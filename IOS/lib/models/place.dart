@@ -3,7 +3,7 @@ import 'dart:math';
 /// The chips on Nearby, grouped the way parents look for a place. How each
 /// is searched (Apple Maps text searches and/or Apple's categories) is in
 /// lib/services/places_service.dart.
-enum PlaceGroup { playground, park, water, animals, fun, culture }
+enum PlaceGroup { playground, park, water, animals, fun, culture, cinema }
 
 /// A place from Apple Maps: found on Nearby, or saved with a visit.
 class Place {

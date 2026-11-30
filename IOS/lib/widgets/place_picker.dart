@@ -56,8 +56,8 @@ class _PlacePickerState extends State<_PlacePicker> {
       final service = PlacesService.instance;
       final here = await service.currentLocation();
       final found = await Future.wait([
-        service.search(PlaceGroup.playground, here, radius: 1500),
-        service.search(PlaceGroup.park, here, radius: 1500),
+        service.search(PlaceGroup.playground, here, radius: 1500, widen: false),
+        service.search(PlaceGroup.park, here, radius: 1500, widen: false),
       ]);
       if (!mounted) return;
       setState(() {
@@ -167,11 +167,12 @@ class _PlacePickerState extends State<_PlacePicker> {
   }
 }
 
-/// One place in a list: name, then distance and address, then how often
-/// the family went there.
+/// One place in a list: name, then what it is (under "All"), distance and
+/// address, then how often the family went there.
 class PlaceRow extends StatelessWidget {
   final Place place;
   final LatLon? from;
+  final String? kind;
   final String? visits;
   final bool selected;
   final VoidCallback onTap;
@@ -181,6 +182,7 @@ class PlaceRow extends StatelessWidget {
     required this.place,
     required this.from,
     required this.onTap,
+    this.kind,
     this.visits,
     this.selected = false,
   });
@@ -190,6 +192,7 @@ class PlaceRow extends StatelessWidget {
     final c = AppColors.of(context);
     final here = from;
     final detail = [
+      if (kind != null) kind!,
       if (here != null) formatDistance(place.metresTo(here.lat, here.lon)),
       if (place.address.isNotEmpty) place.address,
     ].join('  ·  ');

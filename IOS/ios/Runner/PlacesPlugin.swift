@@ -143,9 +143,14 @@ final class PlacesPlugin: NSObject, CLLocationManagerDelegate {
     (value as? NSNumber)?.doubleValue
   }
 
-  /// Text searches plus one category search around a point, merged. A search
-  /// with no results is not an error; only when every search failed is one
-  /// returned ("THROTTLED" when Apple asks us to slow down, else "FAILED").
+  /// Text searches plus one category search around a point, merged.
+  /// "queries" are searched as they are (playgrounds have no category);
+  /// "filtered" only among the chip's categories, so "zoo" finds zoos and not
+  /// a pet shop called Zoo. The category search alone only reaches
+  /// MKLocalPointsOfInterestRequest.maxRadius; the filtered text searches
+  /// cover the whole radius (a zoo across town). A search with no results is
+  /// not an error; only when every search failed is one returned
+  /// ("THROTTLED" when Apple asks us to slow down, else "FAILED").
   private func search(_ args: [String: Any], result: @escaping FlutterResult) {
     guard let lat = Self.number(args["lat"]), let lon = Self.number(args["lon"]) else {
       result(FlutterError(code: "BAD_ARGS", message: nil, details: nil))
@@ -156,20 +161,29 @@ final class PlacesPlugin: NSObject, CLLocationManagerDelegate {
     let region = MKCoordinateRegion(
       center: center, latitudinalMeters: radius * 2, longitudinalMeters: radius * 2)
 
+    let wanted = (args["categories"] as? [String] ?? []).compactMap(Self.category(named:))
+    let filter = wanted.isEmpty ? nil : MKPointOfInterestFilter(including: wanted)
+
     var searches: [MKLocalSearch] = []
-    for query in args["queries"] as? [String] ?? [] {
+    func text(_ query: String, _ filter: MKPointOfInterestFilter?) {
       let request = MKLocalSearch.Request()
       request.naturalLanguageQuery = query
       request.region = region
       request.resultTypes = .pointOfInterest
+      request.pointOfInterestFilter = filter
       if #available(iOS 18.0, *) { request.regionPriority = .required }
       searches.append(MKLocalSearch(request: request))
     }
-    let wanted = (args["categories"] as? [String] ?? []).compactMap(Self.category(named:))
-    if !wanted.isEmpty {
+    for query in args["queries"] as? [String] ?? [] { text(query, nil) }
+    // Without any of the chip's categories on this iOS, a filtered word
+    // would find anything with that name: skipped.
+    if let filter = filter {
+      for query in args["filtered"] as? [String] ?? [] { text(query, filter) }
+    }
+    if let filter = filter {
       let request = MKLocalPointsOfInterestRequest(
         center: center, radius: min(radius, MKLocalPointsOfInterestRequest.maxRadius))
-      request.pointOfInterestFilter = MKPointOfInterestFilter(including: wanted)
+      request.pointOfInterestFilter = filter
       searches.append(MKLocalSearch(request: request))
     }
     guard !searches.isEmpty else { result([]); return }

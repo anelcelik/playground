@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
@@ -36,17 +37,20 @@ class PlacesException implements Exception {
   String toString() => 'PlacesException($code)';
 }
 
-/// What Apple Maps is asked for one chip: text searches (playgrounds have no
-/// Apple category) and Apple's categories, by PlacesPlugin.swift's names.
+/// What Apple Maps is asked for one chip: text searches as they are
+/// ([queries]: playgrounds have no Apple category), text searches only
+/// among the chip's categories ([filtered]: "zoo" without the pet shops
+/// called Zoo), and Apple's categories, by PlacesPlugin.swift's names.
 class PlaceSearch {
   final List<String> queries;
+  final List<String> filtered;
   final List<String> categories;
-  const PlaceSearch(this.queries, this.categories);
+  const PlaceSearch(this.queries, this.filtered, this.categories);
 }
 
-/// Text searches per chip and language. Apple understands English anywhere,
-/// but local words find more ("Spielplatz" in Vienna), so the app's and the
-/// phone's language are asked too.
+/// Text searches per chip and language, searched as they are. Apple
+/// understands English anywhere, but local words find more ("Spielplatz" in
+/// Vienna), so the app's and the phone's language are asked too.
 const _words = <PlaceGroup, Map<String, List<String>>>{
   PlaceGroup.playground: {
     'en': ['playground', 'indoor playground'],
@@ -64,10 +68,7 @@ const _words = <PlaceGroup, Map<String, List<String>>>{
   },
   PlaceGroup.animals: {
     'en': ['petting zoo'],
-    'de': ['Streichelzoo', 'Tierpark'],
-    'cs': ['minizoo'],
-    'bs': ['mini zoo'],
-    'es': ['granja escuela'],
+    'de': ['Streichelzoo'],
   },
   PlaceGroup.fun: {
     'en': ['trampoline park'],
@@ -85,6 +86,50 @@ const _words = <PlaceGroup, Map<String, List<String>>>{
   },
 };
 
+/// Text searches per chip and language that only count among the chip's
+/// Apple categories. They reach the whole search radius, which Apple's
+/// category search alone doesn't (the zoo across town).
+const _filtered = <PlaceGroup, Map<String, List<String>>>{
+  PlaceGroup.park: {
+    'en': ['park'],
+    'es': ['parque'],
+  },
+  PlaceGroup.water: {
+    'en': ['beach'],
+    'de': ['Strandbad'],
+    'cs': ['pláž'],
+    'bs': ['plaža'],
+    'es': ['playa'],
+  },
+  PlaceGroup.animals: {
+    'en': ['zoo', 'aquarium'],
+    'de': ['Tierpark'],
+    'cs': ['zoologická zahrada'],
+    'bs': ['zoološki vrt'],
+    'es': ['zoológico', 'acuario'],
+  },
+  PlaceGroup.fun: {
+    'en': ['amusement park', 'mini golf'],
+    'de': ['Freizeitpark'],
+    'cs': ['zábavní park'],
+    'bs': ['zabavni park'],
+    'es': ['parque de atracciones'],
+  },
+  PlaceGroup.culture: {
+    'en': ['museum'],
+    'cs': ['muzeum'],
+    'bs': ['muzej'],
+    'es': ['museo'],
+  },
+  PlaceGroup.cinema: {
+    'en': ['cinema'],
+    'de': ['Kino'],
+    'cs': ['kino'],
+    'bs': ['kino'],
+    'es': ['cine'],
+  },
+};
+
 /// Apple's categories per chip. The iOS 18 ones (swimming, mini golf, ...)
 /// are skipped on older iPhones by PlacesPlugin.swift.
 const _categories = <PlaceGroup, List<String>>{
@@ -97,18 +142,47 @@ const _categories = <PlaceGroup, List<String>>{
     'rockClimbing', 'skatePark',
   ],
   PlaceGroup.culture: ['museum', 'library', 'planetarium', 'castle'],
+  PlaceGroup.cinema: ['movieTheater'],
 };
 
-/// The searches for [group] in [languages] (English is always added).
+/// The searches for [group] in [languages] (English is always added), each
+/// word once ("Park" and "park" are the same search).
 PlaceSearch searchFor(PlaceGroup group, Iterable<String> languages) {
-  final words = _words[group] ?? const {};
-  final queries = <String>[];
-  for (final lang in {'en', ...languages}) {
-    for (final w in words[lang] ?? const <String>[]) {
-      if (!queries.contains(w)) queries.add(w);
+  final langs = {'en', ...languages};
+  List<String> words(Map<String, List<String>>? table) {
+    final out = <String>[];
+    for (final lang in langs) {
+      for (final w in table?[lang] ?? const <String>[]) {
+        if (!out.any((o) => o.toLowerCase() == w.toLowerCase())) out.add(w);
+      }
     }
+    return out;
   }
-  return PlaceSearch(queries, _categories[group] ?? const []);
+
+  return PlaceSearch(words(_words[group]), words(_filtered[group]),
+      _categories[group] ?? const []);
+}
+
+/// How far a chip looks at first, in metres: playgrounds and parks are
+/// round the corner, a zoo or a cinema is across town.
+double groupRadius(PlaceGroup group) => switch (group) {
+      PlaceGroup.playground => 2500,
+      PlaceGroup.park => 3000,
+      PlaceGroup.water || PlaceGroup.culture || PlaceGroup.cinema => 10000,
+      PlaceGroup.fun => 15000,
+      PlaceGroup.animals => 30000,
+    };
+
+/// The farthest a search widens to when little is found (the countryside).
+const maxSearchRadius = 50000.0;
+
+/// How far the map shows around [at]: the nearest ten places, with a margin.
+double fitRadius(List<Place> places, LatLon at) {
+  final far = places
+      .take(10)
+      .map((p) => p.metresTo(at.lat, at.lon))
+      .fold<double>(0, max);
+  return (far * 1.2).clamp(800, maxSearchRadius * 1.2).toDouble();
 }
 
 /// Apple Maps through ios/Runner/PlacesPlugin.swift: the phone's position,
@@ -147,9 +221,41 @@ class PlacesService {
     }
   }
 
-  /// Places of [group] within about [radius] metres of [at], nearest first.
+  /// Places of [group] around [at] (within [radius] metres, by default the
+  /// chip's own reach), nearest first. With fewer than three found it looks
+  /// four times as far, twice at most, unless [widen] is off.
   Future<List<Place>> search(PlaceGroup group, LatLon at,
-      {double radius = 2500}) async {
+      {double? radius, bool widen = true}) async {
+    var r = radius ?? groupRadius(group);
+    var places = await _searchOnce(group, at, r);
+    for (var i = 0;
+        i < 2 && widen && places.length < 3 && r < maxSearchRadius;
+        i++) {
+      r = min(r * 4, maxSearchRadius);
+      final wider = await _searchOnce(group, at, r);
+      if (wider.length > places.length) places = wider;
+    }
+    return places;
+  }
+
+  /// Every chip at once ("All"), each with its own reach (at least
+  /// [minRadius]), nearest first. A chip whose search failed is left out;
+  /// only when all of them failed is that an error.
+  Future<List<Place>> searchAll(LatLon at, {double minRadius = 0}) async {
+    final results = await Future.wait([
+      for (final g in PlaceGroup.values)
+        search(g, at, radius: max(minRadius, groupRadius(g)), widen: false)
+            .then<Object>((v) => v, onError: (Object e) => e),
+    ]);
+    final found = results.whereType<List<Place>>().toList();
+    if (found.isEmpty) throw results.first;
+    final all = uniquePlaces(found.expand((l) => l)).toList();
+    all.sort((a, b) =>
+        a.metresTo(at.lat, at.lon).compareTo(b.metresTo(at.lat, at.lon)));
+    return all;
+  }
+
+  Future<List<Place>> _searchOnce(PlaceGroup group, LatLon at, double radius) async {
     if (!supported) throw const PlacesException('UNSUPPORTED');
     final key = '${group.name} ${at.lat.toStringAsFixed(3)} '
         '${at.lon.toStringAsFixed(3)} ${radius.round()}';
@@ -166,6 +272,7 @@ class PlacesService {
         'lon': at.lon,
         'radius': radius,
         'queries': s.queries,
+        'filtered': s.filtered,
         'categories': s.categories,
       });
       final places = nearestFirst(

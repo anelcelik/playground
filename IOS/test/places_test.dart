@@ -3,6 +3,7 @@
 // distances).
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -41,7 +42,7 @@ class FakePlaces extends PlacesService {
 
   @override
   Future<List<Place>> search(PlaceGroup group, LatLon at,
-      {double radius = 2500}) async {
+      {double? radius, bool widen = true}) async {
     searched.add(group);
     return nearestFirst(
         places.where((p) => p.group == group).map((p) => Place(
@@ -52,7 +53,7 @@ class FakePlaces extends PlacesService {
             address: p.address,
             group: group)),
         at,
-        radius: radius);
+        radius: radius ?? groupRadius(group));
   }
 
   @override
@@ -68,7 +69,14 @@ class FakePlaces extends PlacesService {
   Future<void> openSettings() async => settingsOpened++;
 }
 
+/// The real service over a stand-in for PlacesPlugin.swift.
+class ChannelPlaces extends PlacesService {
+  @override
+  bool get supported => true;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfiNoIsolate;
@@ -107,11 +115,113 @@ void main() {
       final play = searchFor(PlaceGroup.playground, ['cs', 'cs']);
       expect(play.queries,
           ['playground', 'indoor playground', 'dětské hřiště', 'dětská herna']);
+      expect(play.filtered, isEmpty);
       expect(play.categories, isEmpty);
+      // "Park" in German is the same search as "park".
       final parks = searchFor(PlaceGroup.park, ['de']);
       expect(parks.queries, isEmpty);
+      expect(parks.filtered, ['park']);
       expect(parks.categories, ['park', 'nationalPark']);
       expect(searchFor(PlaceGroup.water, ['xx']).queries, ['swimming pool']);
+    });
+
+    test('zoo and cinema are searched by name, only among their categories',
+        () {
+      final animals = searchFor(PlaceGroup.animals, ['bs']);
+      expect(animals.filtered, ['zoo', 'aquarium', 'zoološki vrt']);
+      expect(animals.queries, ['petting zoo']);
+      expect(animals.categories, ['zoo', 'aquarium']);
+      final cinema = searchFor(PlaceGroup.cinema, ['cs']);
+      expect(cinema.filtered, ['cinema', 'kino']);
+      expect(cinema.categories, ['movieTheater']);
+    });
+
+    test('a zoo is looked for further away than a playground', () {
+      expect(groupRadius(PlaceGroup.playground), 2500);
+      expect(groupRadius(PlaceGroup.animals), greaterThan(20000));
+      expect(groupRadius(PlaceGroup.cinema), greaterThan(5000));
+    });
+
+    test('the map zooms to the nearest ten places', () {
+      Place at(double km) =>
+          Place(name: '$km', lat: _home.lat + km / 111.32, lon: _home.lon);
+      expect(fitRadius([at(0.1)], _home), 800); // not closer than that
+      expect(fitRadius([at(1), at(5)], _home), closeTo(6000, 50));
+      expect(fitRadius([for (var k = 1; k <= 12; k++) at(k.toDouble())], _home),
+          closeTo(12000, 50)); // the 11th and 12th don't count
+    });
+  });
+
+  group('places over the channel', () {
+    const channel = MethodChannel('com.playground.tracker/places');
+    final calls = <Map<dynamic, dynamic>>[];
+    late Future<Object?> Function(Map<dynamic, dynamic> args) answer;
+
+    Map<String, Object> place(String id, String name, double northKm) => {
+          'id': id,
+          'name': name,
+          'lat': _home.lat + northKm / 111.32,
+          'lon': _home.lon,
+          'category': '',
+          'address': '',
+        };
+
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        final args = call.arguments as Map<dynamic, dynamic>;
+        calls.add(args);
+        return answer(args);
+      });
+    });
+    tearDown(() => TestDefaultBinaryMessengerBinding
+        .instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+
+    test('finding little, a chip looks four times as far, twice at most',
+        () async {
+      // The only zoo is 8 km away: nothing at first.
+      answer = (args) async => (args['radius'] as num) >= 8000
+          ? [place('Z', 'City zoo', 8)]
+          : <Object>[];
+      final found =
+          await ChannelPlaces().search(PlaceGroup.playground, _home);
+      expect(calls.map((c) => c['radius']), [2500, 10000, 40000]);
+      expect(found.single.name, 'City zoo');
+
+      calls.clear();
+      await ChannelPlaces()
+          .search(PlaceGroup.playground, _home, radius: 1500, widen: false);
+      expect(calls.map((c) => c['radius']), [1500]);
+    });
+
+    test('All: every chip with its own reach, nearest first, one may fail',
+        () async {
+      answer = (args) async {
+        final cats = (args['categories'] as List).cast<String>();
+        if (cats.contains('movieTheater')) {
+          throw PlatformException(code: 'THROTTLED');
+        }
+        if (cats.contains('zoo')) return [place('Z', 'City zoo', 8)];
+        if ((args['queries'] as List).contains('playground')) {
+          return [place('P', 'Corner playground', 0.1)];
+        }
+        return <Object>[];
+      };
+      final all = await ChannelPlaces().searchAll(_home);
+      expect(calls, hasLength(PlaceGroup.values.length));
+      expect(all.map((p) => p.name), ['Corner playground', 'City zoo']);
+      expect(all.map((p) => p.group), [PlaceGroup.playground, PlaceGroup.animals]);
+      final zooCall = calls.firstWhere(
+          (c) => (c['categories'] as List).contains('zoo'));
+      expect(zooCall['radius'], groupRadius(PlaceGroup.animals));
+      expect(zooCall['filtered'], contains('zoo'));
+
+      // Only when every chip failed is it an error.
+      answer = (_) async => throw PlatformException(code: 'THROTTLED');
+      await expectLater(ChannelPlaces().searchAll(const LatLon(1, 1)),
+          throwsA(isA<PlacesException>()));
     });
 
     test('distances in metres or miles', () {
@@ -230,6 +340,18 @@ void main() {
       expect(fake.searched, [PlaceGroup.playground, PlaceGroup.park]);
       expect(find.text('Riegrovy sady'), findsOneWidget);
       expect(find.text('Stromovka'), findsNothing);
+    });
+
+    testWidgets('All shows every chip together, each saying what it is',
+        (tester) async {
+      await open(tester);
+      await tester.tap(find.text('ALL'));
+      await settle(tester);
+      expect(fake.searched.toSet(), PlaceGroup.values.toSet());
+      expect(find.text('Stromovka'), findsOneWidget);
+      expect(find.text('Riegrovy sady'), findsOneWidget);
+      expect(find.textContaining('Parks  ·'), findsOneWidget);
+      expect(find.textContaining('Playgrounds  ·'), findsNWidgets(2));
     });
 
     testWidgets('asks before using the location', (tester) async {

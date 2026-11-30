@@ -43,6 +43,9 @@ class DemoPlacesService extends PlacesService {
       ('Children’s museum', 900, 200),
       ('City library', -300, -600),
     ],
+    PlaceGroup.cinema: [
+      ('Riverside cinema', 1400, -300),
+    ],
   };
 
   @override
@@ -60,7 +63,7 @@ class DemoPlacesService extends PlacesService {
 
   @override
   Future<List<Place>> search(PlaceGroup group, LatLon at,
-      {double radius = 2500}) async {
+      {double? radius, bool widen = true}) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     const mPerDeg = 111320.0;
     final places = [
@@ -74,7 +77,7 @@ class DemoPlacesService extends PlacesService {
           group: group,
         ),
     ];
-    return nearestFirst(places, at, radius: radius);
+    return nearestFirst(places, at, radius: radius ?? groupRadius(group));
   }
 
   @override

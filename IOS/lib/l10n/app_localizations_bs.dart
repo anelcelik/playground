@@ -1364,6 +1364,12 @@ class AppLocalizationsBs extends AppLocalizations {
   String get placeGroupCulture => 'Muzeji';
 
   @override
+  String get placeGroupCinema => 'Kino';
+
+  @override
+  String get placeGroupAll => 'Sve';
+
+  @override
   String get nearbyIntroTitle => 'Pronađi mjesta za igru';
 
   @override

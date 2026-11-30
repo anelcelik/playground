@@ -706,6 +706,8 @@
   "placeGroupAnimals": "Animals",
   "placeGroupFun": "Fun",
   "placeGroupCulture": "Museums",
+  "placeGroupCinema": "Cinema",
+  "placeGroupAll": "All",
   "nearbyIntroTitle": "Find places to play",
   "nearbyIntro": "Playgrounds, parks, pools and more near you, from Apple Maps. Log a visit right where you are, or get directions.",
   "nearbyUseLocation": "Use my location",

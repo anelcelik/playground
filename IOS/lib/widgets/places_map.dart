@@ -19,6 +19,7 @@ const _glyphs = {
   PlaceGroup.animals: 'pawprint.fill',
   PlaceGroup.fun: 'star.fill',
   PlaceGroup.culture: 'building.columns.fill',
+  PlaceGroup.cinema: 'film.fill',
 };
 
 /// Apple's map with a marker per place (PlacesMapView in

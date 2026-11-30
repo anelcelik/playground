@@ -1366,6 +1366,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get placeGroupCulture => 'Muzea';
 
   @override
+  String get placeGroupCinema => 'Kino';
+
+  @override
+  String get placeGroupAll => 'Vše';
+
+  @override
   String get nearbyIntroTitle => 'Najděte místa na hraní';
 
   @override

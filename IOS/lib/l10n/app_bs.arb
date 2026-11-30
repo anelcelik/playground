@@ -390,6 +390,8 @@
   "placeGroupAnimals": "Životinje",
   "placeGroupFun": "Zabava",
   "placeGroupCulture": "Muzeji",
+  "placeGroupCinema": "Kino",
+  "placeGroupAll": "Sve",
   "nearbyIntroTitle": "Pronađi mjesta za igru",
   "nearbyIntro": "Igrališta, parkovi, bazeni i još mnogo toga u tvojoj blizini, iz Apple Mapa. Upiši posjetu tamo gdje jesi ili dobij upute za put.",
   "nearbyUseLocation": "Koristi moju lokaciju",

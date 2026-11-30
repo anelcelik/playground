@@ -2444,6 +2444,18 @@ abstract class AppLocalizations {
   /// **'Museums'**
   String get placeGroupCulture;
 
+  /// No description provided for @placeGroupCinema.
+  ///
+  /// In en, this message translates to:
+  /// **'Cinema'**
+  String get placeGroupCinema;
+
+  /// No description provided for @placeGroupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get placeGroupAll;
+
   /// No description provided for @nearbyIntroTitle.
   ///
   /// In en, this message translates to:
