@@ -640,6 +640,10 @@ void main() {
     await r.run(1);
     r.hold(24);
     await r.tap(next, after: 14); // welcome
+    await r.tap(find.text('12-hour (AM/PM)'), after: 8);
+    await r.tap(find.text('Kilometers'), after: 8);
+    r.hold(6);
+    await r.tap(next, after: 14); // clock and distances
     await names(['Mom', 'Dad']);
     await r.tap(next, after: 14); // parents
     await names(['Mia', 'Leo']);
@@ -724,6 +728,11 @@ void main() {
       }
 
       await small(t, lang, 'o1-welcome');
+      await next();
+      await t.tap(find.text(l.hour24));
+      await t.tap(find.text(l.kilometers));
+      await settle(t);
+      await small(t, lang, 'o1b-units');
       await next();
       await t.enterText(find.byType(TextField).at(0), l.sampleMom);
       await small(t, lang, 'o2-parents');

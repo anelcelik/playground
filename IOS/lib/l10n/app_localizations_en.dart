@@ -789,7 +789,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeFormat => 'Time format';
 
   @override
-  String get hour12 => '12-hour';
+  String get hour12 => '12-hour (AM/PM)';
 
   @override
   String get hour24 => '24-hour';
@@ -1133,9 +1133,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashTapToChange => '— tap to change';
 
   @override
-  String get hour24Time => '24-hour time';
-
-  @override
   String get justNow => 'just now';
 
   @override
@@ -1462,4 +1459,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privLocation =>
       'Nearby uses Apple Maps to show places for kids near you. When you use it, the app asks iOS for your location while the app is open. Your location goes only to Apple Maps for that search, under Apple’s privacy policy; the app does not save it and nothing is sent to the developer. When you add a place to a visit, its name and position are saved with that visit, like the rest of your log.';
+
+  @override
+  String get onbUnitsTitle => 'Clock and distances';
+
+  @override
+  String get onbUnitsIntro =>
+      'How should the app show times and distances? Pick one of each. You can change them any time in Settings.';
+
+  @override
+  String get distanceUnits => 'Distances';
+
+  @override
+  String get kilometers => 'Kilometers';
+
+  @override
+  String get miles => 'Miles';
 }

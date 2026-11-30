@@ -235,7 +235,7 @@
   "colorTheme": "Barevný motiv",
   "editMyColors": "Upravit moje barvy",
   "timeFormat": "Formát času",
-  "hour12": "12hodinový",
+  "hour12": "12hodinový (AM/PM)",
   "hour24": "24hodinový",
   "changesApplyImmediately": "Změny platí okamžitě v celé aplikaci.",
   "contrastTextWarning": "Text je na tomto pozadí špatně čitelný: kontrast {ratio}:1, ideálně 4,5:1 nebo víc.",
@@ -334,7 +334,6 @@
   "privChanges": "Pokud se tyto zásady změní, nová verze přijde s aktualizací aplikace a datum nahoře se změní.",
   "privacyEffective": "Platné od {date}",
   "dashTapToChange": "— klepnutím změníte",
-  "hour24Time": "24hodinový formát",
   "justNow": "právě teď",
   "parentsCount": "{count, plural, one{{count} dospělý} few{{count} dospělí} other{{count} dospělých}}",
   "kidsCount": "{count, plural, one{{count} dítě} few{{count} děti} other{{count} dětí}}",
@@ -421,5 +420,10 @@
   "whereNearbyChip": "+ V okolí",
   "pickPlaceTitle": "Kde jste byli?",
   "privLocationTitle": "„V okolí“ a vaše poloha",
-  "privLocation": "Sekce „V okolí“ používá Apple Mapy, aby ukázala místa pro děti ve vašem okolí. Když ji použijete, aplikace požádá iOS o vaši polohu, dokud je aplikace otevřená. Poloha jde jen do Apple Map pro toto vyhledávání, podle zásad ochrany soukromí společnosti Apple; aplikace ji neukládá a nic se neposílá vývojáři. Když k návštěvě přidáte místo, jeho název a poloha se uloží s touto návštěvou, stejně jako zbytek vašeho záznamu."
+  "privLocation": "Sekce „V okolí“ používá Apple Mapy, aby ukázala místa pro děti ve vašem okolí. Když ji použijete, aplikace požádá iOS o vaši polohu, dokud je aplikace otevřená. Poloha jde jen do Apple Map pro toto vyhledávání, podle zásad ochrany soukromí společnosti Apple; aplikace ji neukládá a nic se neposílá vývojáři. Když k návštěvě přidáte místo, jeho název a poloha se uloží s touto návštěvou, stejně jako zbytek vašeho záznamu.",
+  "onbUnitsTitle": "Čas a vzdálenosti",
+  "onbUnitsIntro": "Jak má aplikace zobrazovat čas a vzdálenosti? Vyberte u každého jednu možnost. Kdykoli to můžete změnit v Nastavení.",
+  "distanceUnits": "Vzdálenosti",
+  "kilometers": "Kilometry",
+  "miles": "Míle"
 }

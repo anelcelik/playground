@@ -235,7 +235,7 @@
   "colorTheme": "Farbdesign",
   "editMyColors": "Meine Farben bearbeiten",
   "timeFormat": "Uhrzeitformat",
-  "hour12": "12 Stunden",
+  "hour12": "12 Stunden (AM/PM)",
   "hour24": "24 Stunden",
   "changesApplyImmediately": "Änderungen gelten sofort in der ganzen App.",
   "contrastTextWarning": "Text ist auf diesem Hintergrund schwer lesbar: Kontrast {ratio}:1, ideal sind 4,5:1 oder mehr.",
@@ -334,7 +334,6 @@
   "privChanges": "Ändert sich diese Richtlinie, kommt die neue Fassung mit einem App-Update, und das Datum oben ändert sich.",
   "privacyEffective": "Gültig ab {date}",
   "dashTapToChange": "— tippen zum Ändern",
-  "hour24Time": "24-Stunden-Format",
   "justNow": "gerade eben",
   "parentsCount": "{count, plural, =1{1 Erwachsener} other{{count} Erwachsene}}",
   "kidsCount": "{count, plural, =1{1 Kind} other{{count} Kinder}}",
@@ -421,5 +420,10 @@
   "whereNearbyChip": "+ In der Nähe",
   "pickPlaceTitle": "Wo wart ihr?",
   "privLocationTitle": "„In der Nähe“ und dein Standort",
-  "privLocation": "„In der Nähe“ nutzt Apple Karten, um Orte für Kinder in deiner Nähe zu zeigen. Wenn du es verwendest, fragt die App iOS nach deinem Standort, solange die App geöffnet ist. Dein Standort geht nur für diese Suche an Apple Karten, nach Apples Datenschutzrichtlinie; die App speichert ihn nicht und nichts wird an den Entwickler gesendet. Wenn du einem Besuch einen Ort hinzufügst, werden sein Name und seine Lage mit diesem Besuch gespeichert, wie der Rest deines Protokolls."
+  "privLocation": "„In der Nähe“ nutzt Apple Karten, um Orte für Kinder in deiner Nähe zu zeigen. Wenn du es verwendest, fragt die App iOS nach deinem Standort, solange die App geöffnet ist. Dein Standort geht nur für diese Suche an Apple Karten, nach Apples Datenschutzrichtlinie; die App speichert ihn nicht und nichts wird an den Entwickler gesendet. Wenn du einem Besuch einen Ort hinzufügst, werden sein Name und seine Lage mit diesem Besuch gespeichert, wie der Rest deines Protokolls.",
+  "onbUnitsTitle": "Uhrzeit und Entfernungen",
+  "onbUnitsIntro": "Wie soll die App Uhrzeiten und Entfernungen anzeigen? Wähle je eine Option. Du kannst das jederzeit in den Einstellungen ändern.",
+  "distanceUnits": "Entfernungen",
+  "kilometers": "Kilometer",
+  "miles": "Meilen"
 }

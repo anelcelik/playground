@@ -4,6 +4,7 @@ import '../db/database_helper.dart';
 import '../models/family.dart';
 import '../models/recurring_activity.dart';
 import '../notifications/notification_service.dart';
+import '../services/places_service.dart' show formatDistance;
 import '../settings/app_settings.dart';
 import '../sync/sync_service.dart';
 import '../theme.dart';
@@ -13,9 +14,9 @@ import 'custom_theme_screen.dart';
 import 'recurring_activity_form.dart';
 import '../l10n/l10n.dart';
 
-/// First launch: welcome, the family's names (nicknames welcome), optional
-/// reminders, optional plans, and the look. SetupScreen stays for editing
-/// the family later from Settings.
+/// First launch: welcome (language), clock and distances, the family's names
+/// (nicknames welcome), optional reminders, optional plans, and the look.
+/// SetupScreen stays for editing the family later from Settings.
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onComplete;
 
@@ -26,7 +27,8 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _steps = 6; // welcome, parents, kids, reminders, plans, look
+  // welcome, units, parents, kids, reminders, plans, look
+  static const _steps = 7;
 
   final _pages = PageController();
   int _step = 0;
@@ -36,6 +38,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _kids = [TextEditingController(), TextEditingController()];
   NotifPrefs _reminders = const NotifPrefs();
   List<RecurringActivity> _plans = [];
+  // Clock and distances: nothing picked until the family picks (no guess
+  // from the phone), and Continue waits for both.
+  bool? _use24h;
+  bool? _miles;
 
   @override
   void dispose() {
@@ -52,8 +58,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Family get _family => Family(parents: _names(_parents), kids: _names(_kids));
 
   bool get _canContinue => switch (_step) {
-        1 => _names(_parents).isNotEmpty,
-        2 => _names(_kids).isNotEmpty,
+        1 => _use24h != null && _miles != null,
+        2 => _names(_parents).isNotEmpty,
+        3 => _names(_kids).isNotEmpty,
         _ => true,
       };
 
@@ -90,6 +97,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   _welcome(c),
+                  _unitsPage(c),
                   _namesPage(
                     c,
                     title: context.l10n.onbParentsTitle,
@@ -136,11 +144,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _bottomBar(AppColors c) {
     final last = _step == _steps - 1;
-    final optional = _step == 3 || _step == 4;
-    final nothingSet = (_step == 3 &&
+    final optional = _step == 4 || _step == 5;
+    final nothingSet = (_step == 4 &&
             !_reminders.outdoorEnabled &&
             !_reminders.logEnabled) ||
-        (_step == 4 && _plans.isEmpty);
+        (_step == 5 && _plans.isEmpty);
     final label = switch (_step) {
       0 => context.l10n.getStarted,
       _ when last => context.l10n.startUsingApp,
@@ -232,6 +240,80 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ),
       ]);
+
+  // Right after the language and before the reminders, so every time the
+  // app shows from here on is already in the chosen format.
+  Widget _unitsPage(AppColors c) => _page(c, context.l10n.onbUnitsTitle, [
+        _para(c, context.l10n.onbUnitsIntro),
+        _choiceLabel(c, context.l10n.timeFormat),
+        _choice(c,
+            title: context.l10n.hour12,
+            example: '3:30 PM  ·  8:00 AM',
+            selected: _use24h == false, onTap: () => _setClock(false)),
+        _choice(c,
+            title: context.l10n.hour24,
+            example: '15:30  ·  08:00',
+            selected: _use24h == true, onTap: () => _setClock(true)),
+        const SizedBox(height: 14),
+        _choiceLabel(c, context.l10n.distanceUnits),
+        _choice(c,
+            title: context.l10n.kilometers,
+            example: '${formatDistance(350, miles: false)}  ·  '
+                '${formatDistance(1200, miles: false)}',
+            selected: _miles == false, onTap: () => _setMiles(false)),
+        _choice(c,
+            title: context.l10n.miles,
+            example: '${formatDistance(400, miles: true)}  ·  '
+                '${formatDistance(1931, miles: true)}',
+            selected: _miles == true, onTap: () => _setMiles(true)),
+      ]);
+
+  Future<void> _setClock(bool use24h) async {
+    setState(() => _use24h = use24h);
+    await AppSettings.instance.setUse24h(use24h);
+  }
+
+  Future<void> _setMiles(bool miles) async {
+    setState(() => _miles = miles);
+    await AppSettings.instance.setUseMiles(miles);
+  }
+
+  Widget _choiceLabel(AppColors c, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text.toUpperCase(),
+            style: AppType.label.copyWith(fontSize: 13, color: c.txt)),
+      );
+
+  Widget _choice(
+    AppColors c, {
+    required String title,
+    required String example,
+    required bool selected,
+    required VoidCallback onTap,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Block(
+          recessed: selected,
+          onTap: onTap,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppType.heading.copyWith(color: c.txt)),
+                    const SizedBox(height: 2),
+                    Text(example,
+                        style: AppType.bodySm.copyWith(color: c.txt2)),
+                  ],
+                ),
+              ),
+              if (selected) Icon(Icons.check, color: c.accentTxt),
+            ],
+          ),
+        ),
+      );
 
   Widget _namesPage(
     AppColors c, {
@@ -455,25 +537,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 8),
       ],
-      const SizedBox(height: 10),
-      Block(
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(context.l10n.hour24Time,
-                  style: AppType.body
-                      .copyWith(color: c.txt, fontWeight: FontWeight.w700)),
-            ),
-            SquareSwitch(
-              value: s.use24h,
-              onChanged: (v) async {
-                await s.setUse24h(v);
-                if (mounted) setState(() {});
-              },
-            ),
-          ],
-        ),
-      ),
     ]);
   }
 }

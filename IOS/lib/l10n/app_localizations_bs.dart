@@ -797,7 +797,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get timeFormat => 'Format vremena';
 
   @override
-  String get hour12 => '12 sati';
+  String get hour12 => '12 sati (AM/PM)';
 
   @override
   String get hour24 => '24 sata';
@@ -1145,9 +1145,6 @@ class AppLocalizationsBs extends AppLocalizations {
   String get dashTapToChange => '— dodirni za promjenu';
 
   @override
-  String get hour24Time => '24-satni format';
-
-  @override
   String get justNow => 'upravo';
 
   @override
@@ -1474,4 +1471,20 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get privLocation =>
       '„U blizini“ koristi Apple Mape da pokaže mjesta za djecu u tvojoj blizini. Kad je koristiš, aplikacija od iOS-a traži tvoju lokaciju dok je aplikacija otvorena. Lokacija ide samo Apple Mapama za tu pretragu, prema Appleovoj politici privatnosti; aplikacija je ne čuva i ništa se ne šalje developeru. Kad posjeti dodaš mjesto, njegov naziv i položaj čuvaju se uz tu posjetu, kao i ostatak tvog dnevnika.';
+
+  @override
+  String get onbUnitsTitle => 'Sat i udaljenosti';
+
+  @override
+  String get onbUnitsIntro =>
+      'Kako da aplikacija prikazuje vrijeme i udaljenosti? Odaberi po jedno. Možeš to bilo kad promijeniti u Postavkama.';
+
+  @override
+  String get distanceUnits => 'Udaljenosti';
+
+  @override
+  String get kilometers => 'Kilometri';
+
+  @override
+  String get miles => 'Milje';
 }

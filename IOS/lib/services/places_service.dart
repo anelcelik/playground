@@ -338,9 +338,8 @@ List<Place> nearestFirst(Iterable<Place> places, LatLon at,
   return list;
 }
 
-/// Miles where the phone's region uses them for distances, else metres.
-bool get usesMiles => const {'US', 'GB', 'LR', 'MM'}
-    .contains(PlatformDispatcher.instance.locale.countryCode);
+/// Miles or km, as chosen in onboarding / Settings → Display.
+bool get usesMiles => AppSettings.instance.useMiles;
 
 /// "350 m", "1.2 km", "0.4 mi" in the app's language.
 String formatDistance(double metres, {bool? miles}) {

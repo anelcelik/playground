@@ -797,7 +797,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeFormat => 'Uhrzeitformat';
 
   @override
-  String get hour12 => '12 Stunden';
+  String get hour12 => '12 Stunden (AM/PM)';
 
   @override
   String get hour24 => '24 Stunden';
@@ -1148,9 +1148,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashTapToChange => '— tippen zum Ändern';
 
   @override
-  String get hour24Time => '24-Stunden-Format';
-
-  @override
   String get justNow => 'gerade eben';
 
   @override
@@ -1483,4 +1480,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privLocation =>
       '„In der Nähe“ nutzt Apple Karten, um Orte für Kinder in deiner Nähe zu zeigen. Wenn du es verwendest, fragt die App iOS nach deinem Standort, solange die App geöffnet ist. Dein Standort geht nur für diese Suche an Apple Karten, nach Apples Datenschutzrichtlinie; die App speichert ihn nicht und nichts wird an den Entwickler gesendet. Wenn du einem Besuch einen Ort hinzufügst, werden sein Name und seine Lage mit diesem Besuch gespeichert, wie der Rest deines Protokolls.';
+
+  @override
+  String get onbUnitsTitle => 'Uhrzeit und Entfernungen';
+
+  @override
+  String get onbUnitsIntro =>
+      'Wie soll die App Uhrzeiten und Entfernungen anzeigen? Wähle je eine Option. Du kannst das jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get distanceUnits => 'Entfernungen';
+
+  @override
+  String get kilometers => 'Kilometer';
+
+  @override
+  String get miles => 'Meilen';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../settings/app_settings.dart';
+import '../services/places_service.dart' show formatDistance;
 import '../theme.dart';
 import 'custom_theme_screen.dart';
 import '../l10n/l10n.dart';
@@ -98,6 +99,30 @@ class DisplaySettingsScreen extends StatelessWidget {
                   subtitle: '15:30  ·  08:00',
                   selected: s.use24h,
                   onTap: () => s.setUse24h(true),
+                ),
+              ])),
+
+              const SizedBox(height: 16),
+
+              // ── Distances (Nearby) ───────────────────────────
+              _SectionHeader(context.l10n.distanceUnits, c),
+              _card(c, Column(children: [
+                _RadioRow(
+                  c: c,
+                  title: context.l10n.kilometers,
+                  subtitle: '${formatDistance(350, miles: false)}  ·  '
+                      '${formatDistance(1200, miles: false)}',
+                  selected: !s.useMiles,
+                  onTap: () => s.setUseMiles(false),
+                ),
+                Divider(height: 1, color: c.border),
+                _RadioRow(
+                  c: c,
+                  title: context.l10n.miles,
+                  subtitle: '${formatDistance(400, miles: true)}  ·  '
+                      '${formatDistance(1931, miles: true)}',
+                  selected: s.useMiles,
+                  onTap: () => s.setUseMiles(true),
                 ),
               ])),
 

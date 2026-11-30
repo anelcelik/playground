@@ -798,7 +798,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeFormat => 'Formát času';
 
   @override
-  String get hour12 => '12hodinový';
+  String get hour12 => '12hodinový (AM/PM)';
 
   @override
   String get hour24 => '24hodinový';
@@ -1146,9 +1146,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dashTapToChange => '— klepnutím změníte';
 
   @override
-  String get hour24Time => '24hodinový formát';
-
-  @override
   String get justNow => 'právě teď';
 
   @override
@@ -1476,4 +1473,20 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get privLocation =>
       'Sekce „V okolí“ používá Apple Mapy, aby ukázala místa pro děti ve vašem okolí. Když ji použijete, aplikace požádá iOS o vaši polohu, dokud je aplikace otevřená. Poloha jde jen do Apple Map pro toto vyhledávání, podle zásad ochrany soukromí společnosti Apple; aplikace ji neukládá a nic se neposílá vývojáři. Když k návštěvě přidáte místo, jeho název a poloha se uloží s touto návštěvou, stejně jako zbytek vašeho záznamu.';
+
+  @override
+  String get onbUnitsTitle => 'Čas a vzdálenosti';
+
+  @override
+  String get onbUnitsIntro =>
+      'Jak má aplikace zobrazovat čas a vzdálenosti? Vyberte u každého jednu možnost. Kdykoli to můžete změnit v Nastavení.';
+
+  @override
+  String get distanceUnits => 'Vzdálenosti';
+
+  @override
+  String get kilometers => 'Kilometry';
+
+  @override
+  String get miles => 'Míle';
 }

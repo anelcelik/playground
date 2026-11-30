@@ -235,7 +235,7 @@
   "colorTheme": "Tema boja",
   "editMyColors": "Uredi moje boje",
   "timeFormat": "Format vremena",
-  "hour12": "12 sati",
+  "hour12": "12 sati (AM/PM)",
   "hour24": "24 sata",
   "changesApplyImmediately": "Promjene odmah važe u cijeloj aplikaciji.",
   "contrastTextWarning": "Tekst se teško čita na ovoj pozadini: kontrast {ratio}:1, cilj je 4,5:1 ili više.",
@@ -334,7 +334,6 @@
   "privChanges": "Ako se ova politika promijeni, nova verzija dolazi sa ažuriranjem aplikacije, a datum iznad se mijenja.",
   "privacyEffective": "Važi od {date}",
   "dashTapToChange": "— dodirni za promjenu",
-  "hour24Time": "24-satni format",
   "justNow": "upravo",
   "parentsCount": "{count, plural, one{{count} odrasla osoba} few{{count} odrasle osobe} other{{count} odraslih osoba}}",
   "kidsCount": "{count, plural, one{{count} dijete} few{{count} djece} other{{count} djece}}",
@@ -421,5 +420,10 @@
   "whereNearbyChip": "+ U blizini",
   "pickPlaceTitle": "Gdje ste bili?",
   "privLocationTitle": "„U blizini“ i tvoja lokacija",
-  "privLocation": "„U blizini“ koristi Apple Mape da pokaže mjesta za djecu u tvojoj blizini. Kad je koristiš, aplikacija od iOS-a traži tvoju lokaciju dok je aplikacija otvorena. Lokacija ide samo Apple Mapama za tu pretragu, prema Appleovoj politici privatnosti; aplikacija je ne čuva i ništa se ne šalje developeru. Kad posjeti dodaš mjesto, njegov naziv i položaj čuvaju se uz tu posjetu, kao i ostatak tvog dnevnika."
+  "privLocation": "„U blizini“ koristi Apple Mape da pokaže mjesta za djecu u tvojoj blizini. Kad je koristiš, aplikacija od iOS-a traži tvoju lokaciju dok je aplikacija otvorena. Lokacija ide samo Apple Mapama za tu pretragu, prema Appleovoj politici privatnosti; aplikacija je ne čuva i ništa se ne šalje developeru. Kad posjeti dodaš mjesto, njegov naziv i položaj čuvaju se uz tu posjetu, kao i ostatak tvog dnevnika.",
+  "onbUnitsTitle": "Sat i udaljenosti",
+  "onbUnitsIntro": "Kako da aplikacija prikazuje vrijeme i udaljenosti? Odaberi po jedno. Možeš to bilo kad promijeniti u Postavkama.",
+  "distanceUnits": "Udaljenosti",
+  "kilometers": "Kilometri",
+  "miles": "Milje"
 }

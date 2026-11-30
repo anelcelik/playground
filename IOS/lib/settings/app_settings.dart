@@ -24,6 +24,7 @@ class AppSettings extends ChangeNotifier {
 
   String? _language; // null = follow the phone
   bool _use24h = false;
+  bool? _miles; // null = not chosen yet (from before 1.2.1): the phone's region
   bool _euDate = true; // true = European d MMM yyyy | false = US MMM d, yyyy
   AppPalette _palette = AppPalette.modernistLight;
   // "My colors": white background, black text, blue accent until edited.
@@ -55,6 +56,14 @@ class AppSettings extends ChangeNotifier {
   }
 
   bool get use24h => _use24h;
+
+  /// Distances in miles instead of km / m: the family's choice (onboarding,
+  /// Settings → Display); until one is made, what the phone's region uses.
+  bool get useMiles => _miles ?? regionUsesMiles;
+
+  /// Miles where the phone's region uses them for distances.
+  static bool get regionUsesMiles => const {'US', 'GB', 'LR', 'MM'}
+      .contains(PlatformDispatcher.instance.locale.countryCode);
   bool get euDate => _euDate;
   AppPalette get palette => _palette;
   Color get customBg => _customBg;
@@ -75,6 +84,8 @@ class AppSettings extends ChangeNotifier {
     _language = languages.contains(lang) ? lang : null;
     Intl.defaultLocale = locale.languageCode;
     _use24h   = await DatabaseHelper.instance.getMeta('setting_24h') == '1';
+    final mi  = await DatabaseHelper.instance.getMeta('setting_miles');
+    _miles    = mi == null ? null : mi == '1';
     final eu  = await DatabaseHelper.instance.getMeta('setting_eu_date');
     _euDate   = eu == null || eu == '1'; // default to European
     // Until 11 Oct 2026 a palette (modernist / swing) came with a separate
@@ -130,6 +141,12 @@ class AppSettings extends ChangeNotifier {
   Future<void> setUse24h(bool v) async {
     _use24h = v;
     await DatabaseHelper.instance.setMeta('setting_24h', v ? '1' : '0');
+    notifyListeners();
+  }
+
+  Future<void> setUseMiles(bool v) async {
+    _miles = v;
+    await DatabaseHelper.instance.setMeta('setting_miles', v ? '1' : '0');
     notifyListeners();
   }
 

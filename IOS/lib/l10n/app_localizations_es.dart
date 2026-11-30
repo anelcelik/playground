@@ -797,7 +797,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeFormat => 'Formato de hora';
 
   @override
-  String get hour12 => '12 horas';
+  String get hour12 => '12 horas (AM/PM)';
 
   @override
   String get hour24 => '24 horas';
@@ -1143,9 +1143,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashTapToChange => '— toca para cambiar';
 
   @override
-  String get hour24Time => 'Formato de 24 horas';
-
-  @override
   String get justNow => 'ahora mismo';
 
   @override
@@ -1475,4 +1472,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get privLocation =>
       'Cerca usa Apple Mapas para mostrar lugares para niños cerca de ti. Cuando lo usas, la app pide a iOS tu ubicación mientras la app está abierta. Tu ubicación solo va a Apple Mapas para esa búsqueda, según la política de privacidad de Apple; la app no la guarda y no se envía nada al desarrollador. Cuando añades un lugar a una visita, su nombre y su posición se guardan con esa visita, como el resto de tu registro.';
+
+  @override
+  String get onbUnitsTitle => 'Hora y distancias';
+
+  @override
+  String get onbUnitsIntro =>
+      '¿Cómo debe mostrar la app las horas y las distancias? Elige una opción de cada. Puedes cambiarlas cuando quieras en Ajustes.';
+
+  @override
+  String get distanceUnits => 'Distancias';
+
+  @override
+  String get kilometers => 'Kilómetros';
+
+  @override
+  String get miles => 'Millas';
 }

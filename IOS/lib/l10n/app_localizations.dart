@@ -1517,7 +1517,7 @@ abstract class AppLocalizations {
   /// No description provided for @hour12.
   ///
   /// In en, this message translates to:
-  /// **'12-hour'**
+  /// **'12-hour (AM/PM)'**
   String get hour12;
 
   /// No description provided for @hour24.
@@ -2108,12 +2108,6 @@ abstract class AppLocalizations {
   /// **'— tap to change'**
   String get dashTapToChange;
 
-  /// No description provided for @hour24Time.
-  ///
-  /// In en, this message translates to:
-  /// **'24-hour time'**
-  String get hour24Time;
-
   /// No description provided for @justNow.
   ///
   /// In en, this message translates to:
@@ -2635,6 +2629,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nearby uses Apple Maps to show places for kids near you. When you use it, the app asks iOS for your location while the app is open. Your location goes only to Apple Maps for that search, under Apple’s privacy policy; the app does not save it and nothing is sent to the developer. When you add a place to a visit, its name and position are saved with that visit, like the rest of your log.'**
   String get privLocation;
+
+  /// No description provided for @onbUnitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock and distances'**
+  String get onbUnitsTitle;
+
+  /// No description provided for @onbUnitsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'How should the app show times and distances? Pick one of each. You can change them any time in Settings.'**
+  String get onbUnitsIntro;
+
+  /// No description provided for @distanceUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Distances'**
+  String get distanceUnits;
+
+  /// No description provided for @kilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'Kilometers'**
+  String get kilometers;
+
+  /// No description provided for @miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Miles'**
+  String get miles;
 }
 
 class _AppLocalizationsDelegate
