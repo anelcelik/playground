@@ -1080,7 +1080,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privStores =>
-      'The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app’s private storage on your iPhone.';
+      'The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, where, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app’s private storage on your iPhone.';
 
   @override
   String get privICloudTitle => 'iCloud sync and family sharing';
@@ -1324,4 +1324,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbRestoreBackup => 'Restore from a backup';
+
+  @override
+  String get nearby => 'Nearby';
+
+  @override
+  String get placeGroupPlayground => 'Playgrounds';
+
+  @override
+  String get placeGroupPark => 'Parks';
+
+  @override
+  String get placeGroupWater => 'Swimming';
+
+  @override
+  String get placeGroupAnimals => 'Animals';
+
+  @override
+  String get placeGroupFun => 'Fun';
+
+  @override
+  String get placeGroupCulture => 'Museums';
+
+  @override
+  String get nearbyIntroTitle => 'Find places to play';
+
+  @override
+  String get nearbyIntro =>
+      'Playgrounds, parks, pools and more near you, from Apple Maps. Log a visit right where you are, or get directions.';
+
+  @override
+  String get nearbyUseLocation => 'Use my location';
+
+  @override
+  String get nearbySearchTown => 'Search a town';
+
+  @override
+  String get nearbySearchHint => 'Town or address';
+
+  @override
+  String get nearbyDeniedTitle => 'Location is off';
+
+  @override
+  String get nearbyDenied =>
+      'Playground Tracker may not use your location. Turn it on in Settings, or search a town.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get nearbyUnsupported => 'Nearby uses Apple Maps and works on iPhone.';
+
+  @override
+  String get nearbyThrottled =>
+      'Apple Maps needs a short break. Try again in a minute.';
+
+  @override
+  String get nearbyFailed =>
+      'Couldn’t reach Apple Maps. Check your internet connection and try again.';
+
+  @override
+  String get nearbyNoFix =>
+      'Your location couldn’t be found. Try again, or search a town.';
+
+  @override
+  String nearbyNotFound(String query) {
+    return 'Apple Maps doesn’t know “$query”.';
+  }
+
+  @override
+  String get nearbyNone =>
+      'Nothing found here. Zoom out on the map and tap Search this area, or try another kind of place.';
+
+  @override
+  String get nearbySearchArea => 'Search this area';
+
+  @override
+  String get nearbyNearYou => 'Near you';
+
+  @override
+  String nearbyNear(String place) {
+    return 'Near $place';
+  }
+
+  @override
+  String get nearbyBackToMe => 'Back to my location';
+
+  @override
+  String placeVisited(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visited $count times, last on $date',
+      one: 'Visited on $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeLogHere => 'Log a visit here';
+
+  @override
+  String get placeAddsToVisit => 'Adds this place to today’s visit';
+
+  @override
+  String get placeNewVisit => 'A new visit for today';
+
+  @override
+  String get placeDirections => 'Directions';
+
+  @override
+  String get placeOpenMaps => 'Open in Maps';
+
+  @override
+  String placeLogged(String place) {
+    return 'Visit logged at $place';
+  }
+
+  @override
+  String get whereOptional => 'Where (optional)';
+
+  @override
+  String get whereNearbyChip => '+ Nearby';
+
+  @override
+  String get pickPlaceTitle => 'Where were you?';
+
+  @override
+  String get privLocationTitle => 'Nearby and your location';
+
+  @override
+  String get privLocation =>
+      'Nearby uses Apple Maps to show places for kids near you. When you use it, the app asks iOS for your location while the app is open. Your location goes only to Apple Maps for that search, under Apple’s privacy policy; the app does not save it and nothing is sent to the developer. When you add a place to a visit, its name and position are saved with that visit, like the rest of your log.';
 }

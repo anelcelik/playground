@@ -1090,7 +1090,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privStores =>
-      'Los nombres de los padres y niños que introduces, tus visitas (fecha, mañana o tarde, quién fue, qué niños, cuánto tiempo, actividades y cualquier motivo que indiques), tus planes y cómo fueron, y tus ajustes. Todo se guarda en el almacenamiento privado de la app en tu iPhone.';
+      'Los nombres de los padres y niños que introduces, tus visitas (fecha, mañana o tarde, quién fue, qué niños, cuánto tiempo, actividades, dónde y cualquier motivo que indiques), tus planes y cómo fueron, y tus ajustes. Todo se guarda en el almacenamiento privado de la app en tu iPhone.';
 
   @override
   String get privICloudTitle => 'Sincronización con iCloud y familia';
@@ -1336,4 +1336,137 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onbRestoreBackup => 'Restaurar una copia de seguridad';
+
+  @override
+  String get nearby => 'Cerca';
+
+  @override
+  String get placeGroupPlayground => 'Parques infantiles';
+
+  @override
+  String get placeGroupPark => 'Parques';
+
+  @override
+  String get placeGroupWater => 'Piscinas';
+
+  @override
+  String get placeGroupAnimals => 'Animales';
+
+  @override
+  String get placeGroupFun => 'Diversión';
+
+  @override
+  String get placeGroupCulture => 'Museos';
+
+  @override
+  String get nearbyIntroTitle => 'Encuentra sitios para jugar';
+
+  @override
+  String get nearbyIntro =>
+      'Parques infantiles, parques, piscinas y más cerca de ti, de Apple Mapas. Registra una visita justo donde estás o consigue indicaciones.';
+
+  @override
+  String get nearbyUseLocation => 'Usar mi ubicación';
+
+  @override
+  String get nearbySearchTown => 'Buscar una ciudad';
+
+  @override
+  String get nearbySearchHint => 'Ciudad o dirección';
+
+  @override
+  String get nearbyDeniedTitle => 'La ubicación está desactivada';
+
+  @override
+  String get nearbyDenied =>
+      'Playground Tracker no puede usar tu ubicación. Actívala en Ajustes o busca una ciudad.';
+
+  @override
+  String get openSettings => 'Abrir Ajustes';
+
+  @override
+  String get nearbyUnsupported =>
+      'Cerca usa Apple Mapas y funciona en el iPhone.';
+
+  @override
+  String get nearbyThrottled =>
+      'Apple Mapas necesita un breve descanso. Inténtalo de nuevo en un minuto.';
+
+  @override
+  String get nearbyFailed =>
+      'No se pudo conectar con Apple Mapas. Revisa tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get nearbyNoFix =>
+      'No se encontró tu ubicación. Inténtalo de nuevo o busca una ciudad.';
+
+  @override
+  String nearbyNotFound(String query) {
+    return 'Apple Mapas no conoce «$query».';
+  }
+
+  @override
+  String get nearbyNone =>
+      'No se encontró nada aquí. Aleja el mapa y toca Buscar aquí, o prueba otro tipo de lugar.';
+
+  @override
+  String get nearbySearchArea => 'Buscar aquí';
+
+  @override
+  String get nearbyNearYou => 'Cerca de ti';
+
+  @override
+  String nearbyNear(String place) {
+    return 'Cerca de $place';
+  }
+
+  @override
+  String get nearbyBackToMe => 'Volver a mi ubicación';
+
+  @override
+  String placeVisited(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visitado $count veces, la última el $date',
+      one: 'Visitado el $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeLogHere => 'Registrar una visita aquí';
+
+  @override
+  String get placeAddsToVisit => 'Añade este lugar a la visita de hoy';
+
+  @override
+  String get placeNewVisit => 'Una visita nueva para hoy';
+
+  @override
+  String get placeDirections => 'Indicaciones';
+
+  @override
+  String get placeOpenMaps => 'Abrir en Mapas';
+
+  @override
+  String placeLogged(String place) {
+    return 'Visita registrada en $place';
+  }
+
+  @override
+  String get whereOptional => 'Dónde (opcional)';
+
+  @override
+  String get whereNearbyChip => '+ Cerca';
+
+  @override
+  String get pickPlaceTitle => '¿Dónde estuvisteis?';
+
+  @override
+  String get privLocationTitle => 'Cerca y tu ubicación';
+
+  @override
+  String get privLocation =>
+      'Cerca usa Apple Mapas para mostrar lugares para niños cerca de ti. Cuando lo usas, la app pide a iOS tu ubicación mientras la app está abierta. Tu ubicación solo va a Apple Mapas para esa búsqueda, según la política de privacidad de Apple; la app no la guarda y no se envía nada al desarrollador. Cuando añades un lugar a una visita, su nombre y su posición se guardan con esa visita, como el resto de tu registro.';
 }

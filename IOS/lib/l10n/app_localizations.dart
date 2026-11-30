@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @privStores.
   ///
   /// In en, this message translates to:
-  /// **'The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app’s private storage on your iPhone.'**
+  /// **'The names of the parents and kids you enter, your visits (date, morning or evening, who went, which kids, how long, activities, where, and any reason you give), your plans and how they went, and your settings. All of it is kept in the app’s private storage on your iPhone.'**
   String get privStores;
 
   /// No description provided for @privICloudTitle.
@@ -2401,6 +2401,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore from a backup'**
   String get onbRestoreBackup;
+
+  /// No description provided for @nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get nearby;
+
+  /// No description provided for @placeGroupPlayground.
+  ///
+  /// In en, this message translates to:
+  /// **'Playgrounds'**
+  String get placeGroupPlayground;
+
+  /// No description provided for @placeGroupPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Parks'**
+  String get placeGroupPark;
+
+  /// No description provided for @placeGroupWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get placeGroupWater;
+
+  /// No description provided for @placeGroupAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get placeGroupAnimals;
+
+  /// No description provided for @placeGroupFun.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun'**
+  String get placeGroupFun;
+
+  /// No description provided for @placeGroupCulture.
+  ///
+  /// In en, this message translates to:
+  /// **'Museums'**
+  String get placeGroupCulture;
+
+  /// No description provided for @nearbyIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find places to play'**
+  String get nearbyIntroTitle;
+
+  /// No description provided for @nearbyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Playgrounds, parks, pools and more near you, from Apple Maps. Log a visit right where you are, or get directions.'**
+  String get nearbyIntro;
+
+  /// No description provided for @nearbyUseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get nearbyUseLocation;
+
+  /// No description provided for @nearbySearchTown.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a town'**
+  String get nearbySearchTown;
+
+  /// No description provided for @nearbySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Town or address'**
+  String get nearbySearchHint;
+
+  /// No description provided for @nearbyDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get nearbyDeniedTitle;
+
+  /// No description provided for @nearbyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Playground Tracker may not use your location. Turn it on in Settings, or search a town.'**
+  String get nearbyDenied;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @nearbyUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby uses Apple Maps and works on iPhone.'**
+  String get nearbyUnsupported;
+
+  /// No description provided for @nearbyThrottled.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Maps needs a short break. Try again in a minute.'**
+  String get nearbyThrottled;
+
+  /// No description provided for @nearbyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach Apple Maps. Check your internet connection and try again.'**
+  String get nearbyFailed;
+
+  /// No description provided for @nearbyNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location couldn’t be found. Try again, or search a town.'**
+  String get nearbyNoFix;
+
+  /// No description provided for @nearbyNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Maps doesn’t know “{query}”.'**
+  String nearbyNotFound(String query);
+
+  /// No description provided for @nearbyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found here. Zoom out on the map and tap Search this area, or try another kind of place.'**
+  String get nearbyNone;
+
+  /// No description provided for @nearbySearchArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this area'**
+  String get nearbySearchArea;
+
+  /// No description provided for @nearbyNearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearbyNearYou;
+
+  /// No description provided for @nearbyNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Near {place}'**
+  String nearbyNear(String place);
+
+  /// No description provided for @nearbyBackToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my location'**
+  String get nearbyBackToMe;
+
+  /// No description provided for @placeVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Visited on {date}} other{Visited {count} times, last on {date}}}'**
+  String placeVisited(int count, String date);
+
+  /// No description provided for @placeLogHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a visit here'**
+  String get placeLogHere;
+
+  /// No description provided for @placeAddsToVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds this place to today’s visit'**
+  String get placeAddsToVisit;
+
+  /// No description provided for @placeNewVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'A new visit for today'**
+  String get placeNewVisit;
+
+  /// No description provided for @placeDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get placeDirections;
+
+  /// No description provided for @placeOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get placeOpenMaps;
+
+  /// No description provided for @placeLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit logged at {place}'**
+  String placeLogged(String place);
+
+  /// No description provided for @whereOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Where (optional)'**
+  String get whereOptional;
+
+  /// No description provided for @whereNearbyChip.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Nearby'**
+  String get whereNearbyChip;
+
+  /// No description provided for @pickPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where were you?'**
+  String get pickPlaceTitle;
+
+  /// No description provided for @privLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby and your location'**
+  String get privLocationTitle;
+
+  /// No description provided for @privLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby uses Apple Maps to show places for kids near you. When you use it, the app asks iOS for your location while the app is open. Your location goes only to Apple Maps for that search, under Apple’s privacy policy; the app does not save it and nothing is sent to the developer. When you add a place to a visit, its name and position are saved with that visit, like the rest of your log.'**
+  String get privLocation;
 }
 
 class _AppLocalizationsDelegate

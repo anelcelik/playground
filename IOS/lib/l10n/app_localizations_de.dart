@@ -1095,7 +1095,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privStores =>
-      'Die Namen der Eltern und Kinder, die du eingibst, deine Besuche (Datum, Vormittag oder Nachmittag, wer dabei war, welche Kinder, wie lange, Aktivitäten und jeden Grund, den du angibst), deine Pläne und wie sie liefen, sowie deine Einstellungen. Alles liegt im privaten Speicher der App auf deinem iPhone.';
+      'Die Namen der Eltern und Kinder, die du eingibst, deine Besuche (Datum, Vormittag oder Nachmittag, wer dabei war, welche Kinder, wie lange, Aktivitäten, wo und jeden Grund, den du angibst), deine Pläne und wie sie liefen, sowie deine Einstellungen. Alles liegt im privaten Speicher der App auf deinem iPhone.';
 
   @override
   String get privICloudTitle => 'iCloud-Sync und Teilen mit der Familie';
@@ -1344,4 +1344,137 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onbRestoreBackup => 'Aus Backup wiederherstellen';
+
+  @override
+  String get nearby => 'In der Nähe';
+
+  @override
+  String get placeGroupPlayground => 'Spielplätze';
+
+  @override
+  String get placeGroupPark => 'Parks';
+
+  @override
+  String get placeGroupWater => 'Baden';
+
+  @override
+  String get placeGroupAnimals => 'Tiere';
+
+  @override
+  String get placeGroupFun => 'Freizeit';
+
+  @override
+  String get placeGroupCulture => 'Museen';
+
+  @override
+  String get nearbyIntroTitle => 'Orte zum Spielen finden';
+
+  @override
+  String get nearbyIntro =>
+      'Spielplätze, Parks, Schwimmbäder und mehr in deiner Nähe, aus Apple Karten. Trag einen Besuch direkt vor Ort ein oder lass dir den Weg zeigen.';
+
+  @override
+  String get nearbyUseLocation => 'Meinen Standort verwenden';
+
+  @override
+  String get nearbySearchTown => 'Ort suchen';
+
+  @override
+  String get nearbySearchHint => 'Ort oder Adresse';
+
+  @override
+  String get nearbyDeniedTitle => 'Standort ist aus';
+
+  @override
+  String get nearbyDenied =>
+      'Playground Tracker darf deinen Standort nicht verwenden. Schalte ihn in den Einstellungen ein oder suche einen Ort.';
+
+  @override
+  String get openSettings => 'Einstellungen öffnen';
+
+  @override
+  String get nearbyUnsupported =>
+      '„In der Nähe“ nutzt Apple Karten und funktioniert auf dem iPhone.';
+
+  @override
+  String get nearbyThrottled =>
+      'Apple Karten braucht eine kurze Pause. Versuch es in einer Minute noch einmal.';
+
+  @override
+  String get nearbyFailed =>
+      'Apple Karten ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es noch einmal.';
+
+  @override
+  String get nearbyNoFix =>
+      'Dein Standort wurde nicht gefunden. Versuch es noch einmal oder suche einen Ort.';
+
+  @override
+  String nearbyNotFound(String query) {
+    return 'Apple Karten kennt „$query“ nicht.';
+  }
+
+  @override
+  String get nearbyNone =>
+      'Hier wurde nichts gefunden. Zoom auf der Karte heraus und tippe auf „Hier suchen“ oder probier eine andere Art von Ort.';
+
+  @override
+  String get nearbySearchArea => 'Hier suchen';
+
+  @override
+  String get nearbyNearYou => 'In deiner Nähe';
+
+  @override
+  String nearbyNear(String place) {
+    return 'In der Nähe von $place';
+  }
+
+  @override
+  String get nearbyBackToMe => 'Zurück zu meinem Standort';
+
+  @override
+  String placeVisited(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal besucht, zuletzt am $date',
+      one: 'Besucht am $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeLogHere => 'Besuch hier eintragen';
+
+  @override
+  String get placeAddsToVisit => 'Fügt diesen Ort dem heutigen Besuch hinzu';
+
+  @override
+  String get placeNewVisit => 'Ein neuer Besuch für heute';
+
+  @override
+  String get placeDirections => 'Route';
+
+  @override
+  String get placeOpenMaps => 'In Karten öffnen';
+
+  @override
+  String placeLogged(String place) {
+    return 'Besuch eingetragen: $place';
+  }
+
+  @override
+  String get whereOptional => 'Wo (optional)';
+
+  @override
+  String get whereNearbyChip => '+ In der Nähe';
+
+  @override
+  String get pickPlaceTitle => 'Wo wart ihr?';
+
+  @override
+  String get privLocationTitle => '„In der Nähe“ und dein Standort';
+
+  @override
+  String get privLocation =>
+      '„In der Nähe“ nutzt Apple Karten, um Orte für Kinder in deiner Nähe zu zeigen. Wenn du es verwendest, fragt die App iOS nach deinem Standort, solange die App geöffnet ist. Dein Standort geht nur für diese Suche an Apple Karten, nach Apples Datenschutzrichtlinie; die App speichert ihn nicht und nichts wird an den Entwickler gesendet. Wenn du einem Besuch einen Ort hinzufügst, werden sein Name und seine Lage mit diesem Besuch gespeichert, wie der Rest deines Protokolls.';
 }

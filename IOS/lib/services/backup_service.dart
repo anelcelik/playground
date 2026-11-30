@@ -87,6 +87,7 @@ class BackupService {
     bool optStr(Object? v) => v == null || v is String;
     bool optInt(Object? v) => v == null || v is int;
     bool optBool(Object? v) => v == null || v is bool;
+    bool optNum(Object? v) => v == null || v is num;
 
     bool entry(Object? e) =>
         e is Map<String, dynamic> &&
@@ -101,8 +102,10 @@ class BackupService {
         optInt(e['last_modified']) &&
         [
           'duration', 'kids', 'activities', 'excuse', 'start_time',
-          'end_time', 'created_at',
-        ].every((k) => optStr(e[k]));
+          'end_time', 'created_at', 'place_name', 'place_id',
+        ].every((k) => optStr(e[k])) &&
+        optNum(e['place_lat']) &&
+        optNum(e['place_lon']);
 
     bool plan(Object? p) =>
         p is Map<String, dynamic> &&

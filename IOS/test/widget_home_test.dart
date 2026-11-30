@@ -37,6 +37,7 @@ void main() {
     // The bottom tab bar renders its labels uppercased.
     expect(find.text('TODAY'), findsOneWidget);
     expect(find.text('HISTORY'), findsOneWidget);
+    expect(find.text('NEARBY'), findsOneWidget);
     expect(find.text('PLANS'), findsOneWidget);
     expect(find.text('SETTINGS'), findsOneWidget);
   });

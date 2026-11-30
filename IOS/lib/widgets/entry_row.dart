@@ -41,6 +41,7 @@ class EntryRow extends StatelessWidget {
         AppSettings.instance.fmtClockRange(e.startTime!, e.endTime!),
       if (visit && e.duration != null) e.duration!,
       if (visit && e.kidList.isNotEmpty) e.kidList.join(' & '),
+      if (visit && e.place != null) e.place!.name,
       if (e.noPlayground && (e.excuse?.isNotEmpty ?? false))
         reasonsLabel(context.l10n, e.excuse!),
       if (e.absentNote(family.parents).isNotEmpty) e.absentNote(family.parents),

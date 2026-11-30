@@ -403,9 +403,13 @@ import UIKit
         // Always written, "" for none: with .changedKeys an unset key would
         // keep its old value on the server, so clearing a field on one phone
         // would never reach the other.
-        for key in ["duration", "kids", "activities", "excuse", "start_time", "end_time"] {
+        for key in ["duration", "kids", "activities", "excuse", "start_time", "end_time",
+                    "place_name", "place_id"] {
             record[key] = (map[key] as? String ?? "") as CKRecordValue
         }
+        // The place's position; 0 with no place (place_name "" says so).
+        record["place_lat"] = ((map["place_lat"] as? NSNumber)?.doubleValue ?? 0) as CKRecordValue
+        record["place_lon"] = ((map["place_lon"] as? NSNumber)?.doubleValue ?? 0) as CKRecordValue
 
         return record
     }
@@ -967,6 +971,13 @@ import UIKit
         m["excuse"]        = nonEmpty(record["excuse"]     as? String)
         m["start_time"]    = nonEmpty(record["start_time"] as? String)
         m["end_time"]      = nonEmpty(record["end_time"]   as? String)
+        // Only with a name: a record from 1.0.x has no place fields at all.
+        if let place = nonEmpty(record["place_name"] as? String) {
+            m["place_name"] = place
+            m["place_id"]   = nonEmpty(record["place_id"] as? String)
+            m["place_lat"]  = record["place_lat"] as? Double
+            m["place_lon"]  = record["place_lon"] as? Double
+        }
         m["last_modified"] = record["last_modified"] as? Int64 ?? 0
         m["is_deleted"]    = (record["is_deleted"]   as? Int64 ?? 0) == 1
         m["created_at"]    = record["created_at"]    as? String

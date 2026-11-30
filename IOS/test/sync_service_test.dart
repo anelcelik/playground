@@ -203,7 +203,10 @@ void main() {
           vacation: false,
           kids: 'Bean',
           duration: '1h',
-          activities: 'Slide, swings,"Sand"'),
+          activities: 'Slide, swings,"Sand"',
+          placeName: 'Park, North',
+          placeLat: 50.1,
+          placeLon: 14.4),
       Entry(
           date: '2026-06-01',
           shift: 'morning',
@@ -214,10 +217,10 @@ void main() {
       Entry(date: '2026-06-03', shift: 'morning', user: 'Mom', vacation: true),
     ]);
     expect(csv.split('\r\n'), [
-      'date,part of day,type,who went,kids,duration,start,end,activities,reason',
-      '2026-06-01,,nobody went,,,,,,,Rain',
-      '2026-06-02,evening,visit,Mom & Dad,Bean,1h,,,"Slide & swings & ""Sand""",',
-      '2026-06-03,,vacation,,,,,,,',
+      'date,part of day,type,who went,kids,duration,start,end,activities,reason,place',
+      '2026-06-01,,nobody went,,,,,,,Rain,',
+      '2026-06-02,evening,visit,Mom & Dad,Bean,1h,,,"Slide & swings & ""Sand""",,"Park, North"',
+      '2026-06-03,,vacation,,,,,,,,',
     ]);
   });
 }

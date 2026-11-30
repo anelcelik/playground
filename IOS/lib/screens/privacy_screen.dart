@@ -12,7 +12,7 @@ import '../settings/app_settings.dart';
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
-  static const effective = '2026-11-10';
+  static const effective = '2026-11-30';
 
   /// Heading and text of each section, in the current language.
   static List<(String, String)> sections(AppLocalizations l) => [
@@ -21,6 +21,7 @@ class PrivacyScreen extends StatelessWidget {
         (l.privICloudTitle, l.privICloud),
         (l.privRemindersTitle, l.privReminders),
         (l.privCalendarTitle, l.privCalendar),
+        (l.privLocationTitle, l.privLocation),
         (l.privChildrenTitle, l.privChildren),
         (l.privDeletingTitle, l.privDeleting),
         (l.privChangesTitle, l.privChanges),

@@ -3,3 +3,4 @@
 "NSCalendarsWriteOnlyAccessUsageDescription" = "Dodaje tvoje planove u kalendar kad dodirneš „Dodaj u Kalendar“.";
 "NSRemindersUsageDescription" = "Dodaje tvoje planove u Podsjetnike kad odabereš „Dodaj u Podsjetnike“.";
 "NSRemindersFullAccessUsageDescription" = "Dodaje tvoje planove u Podsjetnike kad odabereš „Dodaj u Podsjetnike“.";
+"NSLocationWhenInUseUsageDescription" = "Pokazuje igrališta i druga mjesta za djecu u tvojoj blizini u kartici „U blizini“. Tvoja lokacija se koristi samo za pretragu u Apple Mapama i ne čuva se.";

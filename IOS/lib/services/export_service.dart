@@ -32,7 +32,7 @@ class ExportService {
     final rows = <List<String?>>[
       [
         'date', 'part of day', 'type', 'who went', 'kids', 'duration',
-        'start', 'end', 'activities', 'reason',
+        'start', 'end', 'activities', 'reason', 'place',
       ],
       for (final e in sorted)
         [
@@ -50,6 +50,7 @@ class ExportService {
           e.endTime,
           e.activityList.join(' & '),
           e.excuse,
+          e.placeName,
         ],
     ];
     return rows.map((r) => r.map(cell).join(',')).join('\r\n');

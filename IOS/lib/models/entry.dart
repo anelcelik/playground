@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../l10n/l10n.dart';
+import 'place.dart';
 
 class Entry {
   final int? id;
@@ -17,6 +18,12 @@ class Entry {
   // a visit logged with a preset length.
   final String? startTime;
   final String? endTime;
+  // Where the visit was (Nearby, or Where in the visit sheet): the name as
+  // Apple Maps has it, Apple's place ID (iOS 18+, else null) and position.
+  final String? placeName;
+  final String? placeId;
+  final double? placeLat;
+  final double? placeLon;
   final int lastModified;   // Unix ms — last-write-wins on conflict
   final bool isDeleted;     // soft-delete so sync propagates deletions
   final String? createdAt;
@@ -35,6 +42,10 @@ class Entry {
     this.excuse,
     this.startTime,
     this.endTime,
+    this.placeName,
+    this.placeId,
+    this.placeLat,
+    this.placeLon,
     this.lastModified = 0,   // 0 → DatabaseHelper uses DateTime.now()
     this.isDeleted = false,
     this.createdAt,
@@ -55,6 +66,10 @@ class Entry {
       excuse: map['excuse'] as String?,
       startTime: map['start_time'] as String?,
       endTime: map['end_time'] as String?,
+      placeName: map['place_name'] as String?,
+      placeId: map['place_id'] as String?,
+      placeLat: (map['place_lat'] as num?)?.toDouble(),
+      placeLon: (map['place_lon'] as num?)?.toDouble(),
       lastModified: map['last_modified'] as int? ?? 0,
       isDeleted: (map['is_deleted'] as int? ?? 0) == 1,
       createdAt: map['created_at'] as String?,
@@ -74,6 +89,10 @@ class Entry {
         'excuse': excuse,
         'start_time': startTime,
         'end_time': endTime,
+        'place_name': placeName,
+        'place_id': placeId,
+        'place_lat': placeLat,
+        'place_lon': placeLon,
         'last_modified': lastModified,
         'is_deleted': isDeleted ? 1 : 0,
       };
@@ -91,6 +110,10 @@ class Entry {
         'excuse': excuse,
         'start_time': startTime,
         'end_time': endTime,
+        'place_name': placeName,
+        'place_id': placeId,
+        'place_lat': placeLat,
+        'place_lon': placeLon,
         'last_modified': lastModified,
         'is_deleted': isDeleted,
         'created_at': createdAt,
@@ -110,6 +133,10 @@ class Entry {
         excuse: excuse ?? this.excuse,
         startTime: startTime,
         endTime: endTime,
+        placeName: placeName,
+        placeId: placeId,
+        placeLat: placeLat,
+        placeLon: placeLon,
         lastModified: lastModified ?? this.lastModified,
         isDeleted: isDeleted ?? this.isDeleted,
         createdAt: createdAt,
@@ -117,6 +144,19 @@ class Entry {
 
   /// True for a visit logged with start and end times (advanced log).
   bool get hasTimes => startTime != null && endTime != null;
+
+  /// Where the visit was, or null when no place was added.
+  Place? get place => placeName == null ||
+          placeName!.isEmpty ||
+          placeLat == null ||
+          placeLon == null
+      ? null
+      : Place(
+          id: placeId ?? '',
+          name: placeName!,
+          lat: placeLat!,
+          lon: placeLon!,
+        );
 
   List<String> get userList =>
       user.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();

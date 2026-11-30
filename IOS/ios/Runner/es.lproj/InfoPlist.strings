@@ -3,3 +3,4 @@
 "NSCalendarsWriteOnlyAccessUsageDescription" = "Añade tus planes a tu calendario cuando tocas Añadir al Calendario.";
 "NSRemindersUsageDescription" = "Añade tus planes a Recordatorios cuando eliges Añadir a Recordatorios.";
 "NSRemindersFullAccessUsageDescription" = "Añade tus planes a Recordatorios cuando eliges Añadir a Recordatorios.";
+"NSLocationWhenInUseUsageDescription" = "Muestra parques infantiles y otros lugares para niños cerca de ti en Cerca. Tu ubicación solo se usa para buscar en Apple Mapas y no se guarda.";

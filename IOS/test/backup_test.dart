@@ -40,6 +40,10 @@ void main() {
       startTime: '15:10',
       endTime: '16:35',
       activities: 'Swings',
+      placeName: 'Letná playground',
+      placeId: 'I12345',
+      placeLat: 50.0975,
+      placeLon: 14.4236,
     ));
     final gone = await db.insertEntry(const Entry(
         date: '2026-10-02', shift: 'morning', user: 'Dad', vacation: false));
@@ -105,6 +109,10 @@ void main() {
     expect(visit.startTime, '15:10');
     expect(visit.endTime, '16:35');
     expect(visit.activities, 'Swings');
+    expect(visit.place!.name, 'Letná playground');
+    expect(visit.place!.id, 'I12345');
+    expect(visit.place!.lat, closeTo(50.0975, 1e-9));
+    expect(visit.place!.lon, closeTo(14.4236, 1e-9));
     expect(entries.firstWhere((e) => e.date == '2026-10-03').vacation, isTrue);
 
     final plan = await db.getRecurringActivity('football');

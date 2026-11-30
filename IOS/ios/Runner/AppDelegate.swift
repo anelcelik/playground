@@ -34,6 +34,9 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WidgetBridge") {
       WidgetBridge.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PlacesPlugin") {
+      PlacesPlugin.register(with: registrar)
+    }
   }
 
   // CloudKit sends a silent push when the other device changes synced data

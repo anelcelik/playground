@@ -1091,7 +1091,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get privStores =>
-      'Imena roditelja i djece koja upišeš, tvoje posjete (datum, prijepodne ili popodne, ko je išao, koja djeca, koliko dugo, aktivnosti i bilo koji razlog koji navedeš), tvoje planove i kako su prošli, te tvoje postavke. Sve se čuva u privatnoj memoriji aplikacije na tvom iPhoneu.';
+      'Imena roditelja i djece koja upišeš, tvoje posjete (datum, prijepodne ili popodne, ko je išao, koja djeca, koliko dugo, aktivnosti, gdje i bilo koji razlog koji navedeš), tvoje planove i kako su prošli, te tvoje postavke. Sve se čuva u privatnoj memoriji aplikacije na tvom iPhoneu.';
 
   @override
   String get privICloudTitle =>
@@ -1341,4 +1341,131 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get onbRestoreBackup => 'Vrati iz sigurnosne kopije';
+
+  @override
+  String get nearby => 'U blizini';
+
+  @override
+  String get placeGroupPlayground => 'Igrališta';
+
+  @override
+  String get placeGroupPark => 'Parkovi';
+
+  @override
+  String get placeGroupWater => 'Kupanje';
+
+  @override
+  String get placeGroupAnimals => 'Životinje';
+
+  @override
+  String get placeGroupFun => 'Zabava';
+
+  @override
+  String get placeGroupCulture => 'Muzeji';
+
+  @override
+  String get nearbyIntroTitle => 'Pronađi mjesta za igru';
+
+  @override
+  String get nearbyIntro =>
+      'Igrališta, parkovi, bazeni i još mnogo toga u tvojoj blizini, iz Apple Mapa. Upiši posjetu tamo gdje jesi ili dobij upute za put.';
+
+  @override
+  String get nearbyUseLocation => 'Koristi moju lokaciju';
+
+  @override
+  String get nearbySearchTown => 'Traži grad';
+
+  @override
+  String get nearbySearchHint => 'Grad ili adresa';
+
+  @override
+  String get nearbyDeniedTitle => 'Lokacija je isključena';
+
+  @override
+  String get nearbyDenied =>
+      'Playground Tracker ne smije koristiti tvoju lokaciju. Uključi je u Postavkama ili potraži grad.';
+
+  @override
+  String get openSettings => 'Otvori Postavke';
+
+  @override
+  String get nearbyUnsupported =>
+      '„U blizini“ koristi Apple Mape i radi na iPhoneu.';
+
+  @override
+  String get nearbyThrottled =>
+      'Apple Mape trebaju kratku pauzu. Pokušaj ponovo za minut.';
+
+  @override
+  String get nearbyFailed =>
+      'Apple Mape nisu dostupne. Provjeri internetsku vezu i pokušaj ponovo.';
+
+  @override
+  String get nearbyNoFix =>
+      'Tvoja lokacija nije pronađena. Pokušaj ponovo ili potraži grad.';
+
+  @override
+  String nearbyNotFound(String query) {
+    return 'Apple Mape ne poznaju „$query“.';
+  }
+
+  @override
+  String get nearbyNone =>
+      'Ovdje ništa nije pronađeno. Umanji kartu i dodirni „Traži ovdje“ ili probaj drugu vrstu mjesta.';
+
+  @override
+  String get nearbySearchArea => 'Traži ovdje';
+
+  @override
+  String get nearbyNearYou => 'U tvojoj blizini';
+
+  @override
+  String nearbyNear(String place) {
+    return 'Blizu: $place';
+  }
+
+  @override
+  String get nearbyBackToMe => 'Nazad na moju lokaciju';
+
+  @override
+  String placeVisited(int count, String date) {
+    return 'Broj posjeta: $count · zadnja $date';
+  }
+
+  @override
+  String get placeLogHere => 'Upiši posjetu ovdje';
+
+  @override
+  String get placeAddsToVisit => 'Dodaje ovo mjesto današnjoj posjeti';
+
+  @override
+  String get placeNewVisit => 'Nova posjeta za danas';
+
+  @override
+  String get placeDirections => 'Upute za put';
+
+  @override
+  String get placeOpenMaps => 'Otvori u Mapama';
+
+  @override
+  String placeLogged(String place) {
+    return 'Posjeta upisana: $place';
+  }
+
+  @override
+  String get whereOptional => 'Gdje (neobavezno)';
+
+  @override
+  String get whereNearbyChip => '+ U blizini';
+
+  @override
+  String get pickPlaceTitle => 'Gdje ste bili?';
+
+  @override
+  String get privLocationTitle => '„U blizini“ i tvoja lokacija';
+
+  @override
+  String get privLocation =>
+      '„U blizini“ koristi Apple Mape da pokaže mjesta za djecu u tvojoj blizini. Kad je koristiš, aplikacija od iOS-a traži tvoju lokaciju dok je aplikacija otvorena. Lokacija ide samo Apple Mapama za tu pretragu, prema Appleovoj politici privatnosti; aplikacija je ne čuva i ništa se ne šalje developeru. Kad posjeti dodaš mjesto, njegov naziv i položaj čuvaju se uz tu posjetu, kao i ostatak tvog dnevnika.';
 }

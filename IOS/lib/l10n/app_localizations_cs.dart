@@ -1093,7 +1093,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get privStores =>
-      'Jména rodičů a dětí, která zadáte, vaše návštěvy (datum, dopoledne nebo odpoledne, kdo šel, které děti, jak dlouho, aktivity a jakýkoli důvod, který uvedete), vaše plány a jak dopadly, a vaše nastavení. Vše je uloženo v soukromém úložišti aplikace ve vašem iPhonu.';
+      'Jména rodičů a dětí, která zadáte, vaše návštěvy (datum, dopoledne nebo odpoledne, kdo šel, které děti, jak dlouho, aktivity, kde a jakýkoli důvod, který uvedete), vaše plány a jak dopadly, a vaše nastavení. Vše je uloženo v soukromém úložišti aplikace ve vašem iPhonu.';
 
   @override
   String get privICloudTitle => 'Synchronizace přes iCloud a sdílení s rodinou';
@@ -1343,4 +1343,131 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onbRestoreBackup => 'Obnovit ze zálohy';
+
+  @override
+  String get nearby => 'V okolí';
+
+  @override
+  String get placeGroupPlayground => 'Hřiště';
+
+  @override
+  String get placeGroupPark => 'Parky';
+
+  @override
+  String get placeGroupWater => 'Koupání';
+
+  @override
+  String get placeGroupAnimals => 'Zvířata';
+
+  @override
+  String get placeGroupFun => 'Zábava';
+
+  @override
+  String get placeGroupCulture => 'Muzea';
+
+  @override
+  String get nearbyIntroTitle => 'Najděte místa na hraní';
+
+  @override
+  String get nearbyIntro =>
+      'Hřiště, parky, koupaliště a další místa ve vašem okolí z Apple Map. Zapište návštěvu přímo tam, kde jste, nebo si nechte ukázat cestu.';
+
+  @override
+  String get nearbyUseLocation => 'Použít moji polohu';
+
+  @override
+  String get nearbySearchTown => 'Hledat město';
+
+  @override
+  String get nearbySearchHint => 'Město nebo adresa';
+
+  @override
+  String get nearbyDeniedTitle => 'Poloha je vypnutá';
+
+  @override
+  String get nearbyDenied =>
+      'Playground Tracker nesmí používat vaši polohu. Zapněte ji v Nastavení, nebo vyhledejte město.';
+
+  @override
+  String get openSettings => 'Otevřít Nastavení';
+
+  @override
+  String get nearbyUnsupported =>
+      'Sekce „V okolí“ používá Apple Mapy a funguje na iPhonu.';
+
+  @override
+  String get nearbyThrottled =>
+      'Apple Mapy potřebují krátkou pauzu. Zkuste to znovu za minutu.';
+
+  @override
+  String get nearbyFailed =>
+      'Apple Mapy nejsou dostupné. Zkontrolujte připojení k internetu a zkuste to znovu.';
+
+  @override
+  String get nearbyNoFix =>
+      'Vaši polohu se nepodařilo zjistit. Zkuste to znovu, nebo vyhledejte město.';
+
+  @override
+  String nearbyNotFound(String query) {
+    return 'Apple Mapy neznají „$query“.';
+  }
+
+  @override
+  String get nearbyNone =>
+      'Nic tu nebylo nalezeno. Oddalte mapu a klepněte na „Hledat zde“, nebo zkuste jiný druh místa.';
+
+  @override
+  String get nearbySearchArea => 'Hledat zde';
+
+  @override
+  String get nearbyNearYou => 'Ve vašem okolí';
+
+  @override
+  String nearbyNear(String place) {
+    return 'Poblíž: $place';
+  }
+
+  @override
+  String get nearbyBackToMe => 'Zpět na moji polohu';
+
+  @override
+  String placeVisited(int count, String date) {
+    return 'Počet návštěv: $count · naposledy $date';
+  }
+
+  @override
+  String get placeLogHere => 'Zapsat návštěvu zde';
+
+  @override
+  String get placeAddsToVisit => 'Přidá toto místo k dnešní návštěvě';
+
+  @override
+  String get placeNewVisit => 'Nová návštěva na dnešek';
+
+  @override
+  String get placeDirections => 'Trasa';
+
+  @override
+  String get placeOpenMaps => 'Otevřít v Mapách';
+
+  @override
+  String placeLogged(String place) {
+    return 'Návštěva zapsána: $place';
+  }
+
+  @override
+  String get whereOptional => 'Kde (nepovinné)';
+
+  @override
+  String get whereNearbyChip => '+ V okolí';
+
+  @override
+  String get pickPlaceTitle => 'Kde jste byli?';
+
+  @override
+  String get privLocationTitle => '„V okolí“ a vaše poloha';
+
+  @override
+  String get privLocation =>
+      'Sekce „V okolí“ používá Apple Mapy, aby ukázala místa pro děti ve vašem okolí. Když ji použijete, aplikace požádá iOS o vaši polohu, dokud je aplikace otevřená. Poloha jde jen do Apple Map pro toto vyhledávání, podle zásad ochrany soukromí společnosti Apple; aplikace ji neukládá a nic se neposílá vývojáři. Když k návštěvě přidáte místo, jeho název a poloha se uloží s touto návštěvou, stejně jako zbytek vašeho záznamu.';
 }

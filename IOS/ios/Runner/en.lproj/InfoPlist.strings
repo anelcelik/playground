@@ -3,3 +3,4 @@
 "NSCalendarsWriteOnlyAccessUsageDescription" = "Adds your plans to your calendar when you tap Add to Calendar.";
 "NSRemindersUsageDescription" = "Adds your plans to Reminders when you choose Add to Reminders.";
 "NSRemindersFullAccessUsageDescription" = "Adds your plans to Reminders when you choose Add to Reminders.";
+"NSLocationWhenInUseUsageDescription" = "Shows playgrounds and other places for kids near you in Nearby. Your location is only used for the Apple Maps search and is not saved.";

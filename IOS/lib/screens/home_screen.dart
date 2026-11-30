@@ -10,10 +10,12 @@ import '../widgets/modernist.dart';
 import 'today_screen.dart';
 import 'dashboard_screen.dart';
 import 'manage_recurring_screen.dart';
+import 'nearby_screen.dart';
 import 'settings_screen.dart';
 import '../l10n/l10n.dart';
 
-/// Four destinations in a bottom tab bar: Today, History, Plans, Settings.
+/// Five destinations in a bottom tab bar: Today, History, Nearby, Plans,
+/// Settings.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -77,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onSeeHistory: () => setState(() => _index = 1),
       ),
       DashboardScreen(family: _family),
+      NearbyScreen(family: _family),
       const ManageRecurringScreen(),
       SettingsScreen(family: _family, onFamilyChanged: _loadFamily),
     ];
@@ -104,15 +107,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       selected: _index == 1,
                       onTap: () => setState(() => _index = 1)),
                   _Tab(
-                      icon: Icons.repeat_rounded,
-                      label: context.l10n.plans,
+                      icon: Icons.place_outlined,
+                      label: context.l10n.nearby,
                       selected: _index == 2,
                       onTap: () => setState(() => _index = 2)),
                   _Tab(
+                      icon: Icons.repeat_rounded,
+                      label: context.l10n.plans,
+                      selected: _index == 3,
+                      onTap: () => setState(() => _index = 3)),
+                  _Tab(
                       icon: Icons.settings_outlined,
                       label: context.l10n.settings,
-                      selected: _index == 3,
-                      onTap: () => setState(() => _index = 3),
+                      selected: _index == 4,
+                      onTap: () => setState(() => _index = 4),
                       // The sync dot sits on Settings, where sync lives.
                       badge: ValueListenableBuilder<SyncStatus>(
                         valueListenable: SyncController.instance.statusNotifier,
@@ -170,9 +178,18 @@ class _Tab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 3),
-              Text(label.toUpperCase(),
-                  style: AppType.label.copyWith(
-                      color: fg, fontSize: 9.5, letterSpacing: 0.6)),
+              // Five tabs: a long word ("EINSTELLUNGEN") shrinks a little
+              // instead of breaking onto a second line.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label.toUpperCase(),
+                      maxLines: 1,
+                      style: AppType.label.copyWith(
+                          color: fg, fontSize: 9.5, letterSpacing: 0.6)),
+                ),
+              ),
             ],
           ),
         ),

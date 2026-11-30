@@ -7,9 +7,12 @@ import '../models/calendar_days.dart';
 import '../models/durations.dart';
 import '../models/entry.dart';
 import '../models/family.dart';
+import '../models/place.dart';
 import '../settings/app_settings.dart';
 import '../theme.dart';
+import '../services/places_service.dart';
 import '../widgets/modernist.dart';
+import '../widgets/place_picker.dart';
 import '../widgets/reason_sheet.dart';
 import '../l10n/l10n.dart';
 
@@ -17,6 +20,9 @@ import '../l10n/l10n.dart';
 /// from the last visit of the same shift, so Save is reachable immediately.
 /// With [existing] it edits that visit (Today, and Edit in the Log), and
 /// morning / evening can be changed too.
+///
+/// [place] (from Nearby) is where the visit was; without it a new visit
+/// has no place and an edited one keeps its own.
 ///
 /// Returns true if something was written.
 Future<bool?> showQuickVisitSheet(
@@ -26,6 +32,7 @@ Future<bool?> showQuickVisitSheet(
   required String shift,
   Entry? existing,
   Entry? prefill,
+  Place? place,
 }) =>
     showModalBottomSheet<bool>(
       context: context,
@@ -38,6 +45,7 @@ Future<bool?> showQuickVisitSheet(
         shift: shift,
         existing: existing,
         prefill: prefill,
+        place: place,
       ),
     );
 
@@ -47,6 +55,7 @@ class _QuickVisitSheet extends StatefulWidget {
   final String shift;
   final Entry? existing;
   final Entry? prefill;
+  final Place? place;
 
   const _QuickVisitSheet({
     required this.family,
@@ -54,6 +63,7 @@ class _QuickVisitSheet extends StatefulWidget {
     required this.shift,
     this.existing,
     this.prefill,
+    this.place,
   });
 
   @override
@@ -77,6 +87,10 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
   // someone is unticked; never prefilled from the last visit.
   String? _absentReason;
   List<String> _activityTags = [];
+  // Where: never prefilled from the last visit (you may be somewhere else
+  // today); the recent places are one tap away instead.
+  Place? _place;
+  List<Place> _recentPlaces = [];
   bool _saving = false;
 
   Entry? get _source => widget.existing ?? widget.prefill;
@@ -106,6 +120,7 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
     }
     if (_exact && (_start == null || _end == null)) _defaultTimes();
     _absentReason = widget.existing?.excuse;
+    _place = widget.place ?? widget.existing?.place;
     _loadTags();
   }
 
@@ -166,7 +181,18 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
 
   Future<void> _loadTags() async {
     final tags = await DatabaseHelper.instance.getTags('activity');
-    if (mounted) setState(() => _activityTags = tags);
+    final places = await DatabaseHelper.instance.recentPlaces(limit: 4);
+    if (mounted) {
+      setState(() {
+        _activityTags = tags;
+        _recentPlaces = places;
+      });
+    }
+  }
+
+  Future<void> _pickNearby() async {
+    final picked = await showPlacePicker(context);
+    if (picked != null && mounted) setState(() => _place = picked);
   }
 
   bool get _canSave => _users.isNotEmpty && (!_exact || _exactMinutes != null);
@@ -192,6 +218,10 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
       excuse: _absent.isEmpty ? null : _absentReason,
       startTime: _exact ? clockLabel(_start!) : null,
       endTime: _exact ? clockLabel(_end!) : null,
+      placeName: _place?.name,
+      placeId: _place == null || _place!.id.isEmpty ? null : _place!.id,
+      placeLat: _place?.lat,
+      placeLon: _place?.lon,
       lastModified: now,
       createdAt: widget.existing?.createdAt,
     );
@@ -347,6 +377,7 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
                       ),
                   ]),
                 ],
+                ..._whereSection(),
                 _howLongLabel(c),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -394,6 +425,41 @@ class _QuickVisitSheetState extends State<_QuickVisitSheet> {
         ],
       ),
     );
+  }
+
+  /// The chosen place first (tap to remove it), then the latest places and
+  /// "+ Nearby" for a new one.
+  List<Widget> _whereSection() {
+    final chosen = _place;
+    final others = _recentPlaces
+        .where((p) => chosen == null || !p.sameAs(chosen))
+        .take(chosen == null ? 4 : 3);
+    final canSearch = PlacesService.instance.supported;
+    if (chosen == null && others.isEmpty && !canSearch) return const [];
+    return [
+      SectionLabel(context.l10n.whereOptional),
+      _wrap([
+        if (chosen != null)
+          SquareChip(
+            label: chosen.name,
+            small: true,
+            selected: true,
+            onTap: () => setState(() => _place = null),
+          ),
+        for (final p in others)
+          SquareChip(
+            label: p.name,
+            small: true,
+            icon: Icons.place_outlined,
+            onTap: () => setState(() => _place = p),
+          ),
+        if (canSearch)
+          SquareChip(
+              label: context.l10n.whereNearbyChip,
+              small: true,
+              onTap: _pickNearby),
+      ]),
+    ];
   }
 
   Widget _wrap(List<Widget> children) => Padding(

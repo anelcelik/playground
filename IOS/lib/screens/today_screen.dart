@@ -158,6 +158,10 @@ class _TodayScreenState extends State<TodayScreen> {
       activities: source.activities,
       startTime: source.startTime,
       endTime: source.endTime,
+      placeName: source.placeName,
+      placeId: source.placeId,
+      placeLat: source.placeLat,
+      placeLon: source.placeLon,
       lastModified: DateTime.now().millisecondsSinceEpoch,
     ));
     if (!mounted) return;
@@ -666,6 +670,7 @@ class _TodayScreenState extends State<TodayScreen> {
         AppSettings.instance.fmtClockRange(e.startTime!, e.endTime!)
       else if (e.duration != null && e.duration!.isNotEmpty)
         e.duration!,
+      if (e.place != null) e.place!.name,
     ];
     return parts.join(' · ');
   }

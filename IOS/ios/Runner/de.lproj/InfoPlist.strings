@@ -3,3 +3,4 @@
 "NSCalendarsWriteOnlyAccessUsageDescription" = "Fügt deine Pläne deinem Kalender hinzu, wenn du auf „Zum Kalender hinzufügen“ tippst.";
 "NSRemindersUsageDescription" = "Fügt deine Pläne zu Erinnerungen hinzu, wenn du „Zu Erinnerungen hinzufügen“ wählst.";
 "NSRemindersFullAccessUsageDescription" = "Fügt deine Pläne zu Erinnerungen hinzu, wenn du „Zu Erinnerungen hinzufügen“ wählst.";
+"NSLocationWhenInUseUsageDescription" = "Zeigt Spielplätze und andere Orte für Kinder in deiner Nähe unter „In der Nähe“. Dein Standort wird nur für die Suche in Apple Karten verwendet und nicht gespeichert.";

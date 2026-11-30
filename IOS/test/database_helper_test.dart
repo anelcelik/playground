@@ -722,6 +722,87 @@ void main() {
         startTime: '16:00',
         endTime: '17:30'));
     expect(timed.startTime, '16:00');
+    // Version 11's place columns were added too.
+    final placed = await db.insertEntry(const Entry(
+        date: '2026-06-03',
+        shift: 'morning',
+        user: 'Mom',
+        vacation: false,
+        placeName: 'Stromovka',
+        placeLat: 50.1,
+        placeLon: 14.4));
+    expect(placed.place!.name, 'Stromovka');
+  });
+
+  test('a visit keeps its place, it syncs in, and an edit can remove it',
+      () async {
+    const visit = Entry(
+      uuid: 'p1',
+      date: '2026-06-01',
+      shift: 'morning',
+      user: 'Mom',
+      vacation: false,
+      placeName: 'Letná playground',
+      placeId: 'I12345',
+      placeLat: 50.0975,
+      placeLon: 14.4236,
+      lastModified: 1000,
+    );
+    final saved = await db.insertEntry(visit);
+    expect(saved.place!.id, 'I12345');
+    expect(saved.place!.lat, closeTo(50.0975, 1e-9));
+    // It goes to iCloud with the rest of the visit.
+    final pushed = (await db.getDirtyEntries()).single.toJsonMap();
+    expect(pushed['place_name'], 'Letná playground');
+    expect(pushed['place_lon'], closeTo(14.4236, 1e-9));
+
+    // The other phone moved it to another playground...
+    await db.mergeFromJson(remoteSnapshot(entries: [
+      {...visit.toJsonMap(), 'place_name': 'Stromovka', 'place_id': null,
+        'place_lat': 50.105, 'place_lon': 14.42, 'last_modified': 2000},
+    ]));
+    final moved = await db.getEntryByUuid('p1');
+    expect(moved!.place!.name, 'Stromovka');
+    expect(moved.placeId, isNull);
+
+    // ...then took the place off (iCloud sends "" for none).
+    await db.mergeFromJson(remoteSnapshot(entries: [
+      {...visit.toJsonMap(), 'place_name': null, 'place_id': null,
+        'place_lat': null, 'place_lon': null, 'last_modified': 3000},
+    ]));
+    expect((await db.getEntryByUuid('p1'))!.place, isNull);
+
+    // A new visit with a place arrives from it.
+    await db.mergeFromJson(remoteSnapshot(entries: [
+      {...visit.toJsonMap(), 'uuid': 'p2'},
+    ]));
+    expect((await db.getEntryByUuid('p2'))!.place!.name, 'Letná playground');
+  });
+
+  test('recent places: newest first, each once, no deleted visits', () async {
+    Entry at(String uuid, String date, String place, double lat,
+            {String? id}) =>
+        Entry(
+          uuid: uuid,
+          date: date,
+          shift: 'morning',
+          user: 'Mom',
+          vacation: false,
+          placeName: place,
+          placeId: id,
+          placeLat: lat,
+          placeLon: 14.4,
+        );
+    await db.insertEntry(at('a', '2026-06-01', 'Letná', 50.10));
+    await db.insertEntry(at('b', '2026-06-03', 'Stromovka', 50.20));
+    await db.insertEntry(at('c', '2026-06-04', 'Letná', 50.1001));
+    final gone = await db.insertEntry(at('d', '2026-06-05', 'Riegrovy sady', 50.3));
+    await db.deleteEntry(gone.id!);
+    await db.insertEntry(entry(uuid: 'e', date: '2026-06-06'));
+
+    final recent = await db.recentPlaces();
+    expect(recent.map((p) => p.name), ['Letná', 'Stromovka']);
+    expect((await db.getPlaceVisits()).map((e) => e.uuid), ['c', 'b', 'a']);
   });
 
   test('exact start and end times are saved, synced in and cleared', () async {

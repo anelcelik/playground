@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/family.dart';
 import '../models/entry.dart';
+import '../models/place.dart';
 import '../models/recurring_activity.dart';
 
 class DatabaseHelper {
@@ -51,7 +52,7 @@ class DatabaseHelper {
         join(await getDatabasesPath(), 'playground.db');
     return openDatabase(
       path,
-      version: 10,
+      version: 11,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -89,6 +90,10 @@ class DatabaseHelper {
         excuse        TEXT,
         start_time    TEXT,
         end_time      TEXT,
+        place_name    TEXT,
+        place_id      TEXT,
+        place_lat     REAL,
+        place_lon     REAL,
         last_modified INTEGER NOT NULL,
         is_deleted    INTEGER DEFAULT 0,
         needs_push    INTEGER DEFAULT 1,
@@ -218,6 +223,14 @@ class DatabaseHelper {
         await db.execute(
             'ALTER TABLE recurring_activity_logs ADD COLUMN needs_push INTEGER DEFAULT 1');
       }
+    }
+    if (oldVersion < 11 &&
+        !await _columnExists(db, 'entries', 'place_name')) {
+      // Where a visit was (Nearby).
+      await db.execute('ALTER TABLE entries ADD COLUMN place_name TEXT');
+      await db.execute('ALTER TABLE entries ADD COLUMN place_id TEXT');
+      await db.execute('ALTER TABLE entries ADD COLUMN place_lat REAL');
+      await db.execute('ALTER TABLE entries ADD COLUMN place_lon REAL');
     }
     if (oldVersion < 2) {
       // Add sync columns to existing entries table
@@ -435,6 +448,31 @@ class DatabaseHelper {
     return rows.map(Entry.fromMap).toList();
   }
 
+  // ── Places ────────────────────────────────────────────────
+
+  /// Visits that have a place, newest first: Nearby counts them per place.
+  Future<List<Entry>> getPlaceVisits() async {
+    final db = await database;
+    final rows = await db.query('entries',
+        where: "is_deleted = 0 AND vacation = 0 AND no_playground = 0 "
+            "AND place_name IS NOT NULL AND place_name != ''",
+        orderBy: 'date DESC, last_modified DESC');
+    return rows.map(Entry.fromMap).toList();
+  }
+
+  /// The places of the latest visits, each once, newest first: the chips
+  /// under Where in the visit sheet.
+  Future<List<Place>> recentPlaces({int limit = 6}) async {
+    final out = <Place>[];
+    for (final e in await getPlaceVisits()) {
+      final p = e.place;
+      if (p == null || out.any((q) => q.sameAs(p))) continue;
+      out.add(p);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
   Future<Entry> insertEntry(Entry entry) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -650,6 +688,22 @@ class DatabaseHelper {
     return rows.map(_planFields).toList();
   }
 
+  /// A visit's place from an iCloud record or a backup, as the four
+  /// columns; all null when it has none (a record from a version without
+  /// places has no such keys).
+  static Map<String, Object?> _placeFields(Map<String, dynamic> r) {
+    final name = r['place_name'] as String?;
+    final lat = r['place_lat'] as num?;
+    final lon = r['place_lon'] as num?;
+    final has = name != null && name.isNotEmpty && lat != null && lon != null;
+    return {
+      'place_name': has ? name : null,
+      'place_id': has ? r['place_id'] as String? : null,
+      'place_lat': has ? lat.toDouble() : null,
+      'place_lon': has ? lon.toDouble() : null,
+    };
+  }
+
   static Map<String, Object> _planFields(Map<String, Object?> r) => {
         'id': r['id'] as String,
         'title': r['title'] as String,
@@ -767,6 +821,7 @@ class DatabaseHelper {
             'excuse': r['excuse'] as String?,
             'start_time': r['start_time'] as String?,
             'end_time': r['end_time'] as String?,
+            ..._placeFields(r),
             'last_modified': remoteTs,
             'is_deleted': remoteDeleted ? 1 : 0,
             'needs_push': 0,
@@ -791,6 +846,7 @@ class DatabaseHelper {
                 'excuse': r['excuse'] as String?,
                 'start_time': r['start_time'] as String?,
                 'end_time': r['end_time'] as String?,
+                ..._placeFields(r),
                 'last_modified': remoteTs,
                 'is_deleted': remoteDeleted ? 1 : 0,
                 'needs_push': 0,

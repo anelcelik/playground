@@ -14,6 +14,8 @@ import 'notifications/notification_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/data_reset.dart';
+import 'services/demo_places.dart';
+import 'services/places_service.dart';
 import 'services/quick_action_service.dart';
 import 'services/widget_service.dart';
 import 'settings/app_settings.dart';
@@ -31,6 +33,12 @@ Future<void> main() async {
           defaultTargetPlatform == TargetPlatform.windows)) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+  }
+  // No Apple Maps in the Linux simulator: Nearby shows made-up places.
+  if (kDebugMode &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.linux) {
+    PlacesService.instance = DemoPlacesService();
   }
 
   // Nothing below may keep runApp() from running. iOS can reclaim a
